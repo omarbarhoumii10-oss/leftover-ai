@@ -1,0 +1,48 @@
+import { createContext, useContext, useEffect, useMemo, useReducer, useState } from 'react';
+import { toDay } from '../lib/dates.js';
+import { kitchenReducer, parseKitchen, sampleKitchen, viewKitchen } from '../lib/kitchen.js';
+
+const STORAGE_KEY = 'leftover-ai:kitchen';
+const KitchenContext = createContext(null);
+
+// Storage can be missing or blocked: the game then works without saving.
+function load(today) {
+  try {
+    return parseKitchen(localStorage.getItem(STORAGE_KEY)) ?? sampleKitchen(today);
+  } catch {
+    return sampleKitchen(today);
+  }
+}
+
+function save(kitchen) {
+  try {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(kitchen));
+  } catch {
+    // Nothing to do, see load().
+  }
+}
+
+// Follows the date when the tab is opened again the next day.
+function useToday() {
+  const [today, setToday] = useState(() => toDay());
+  useEffect(() => {
+    const refresh = () => setToday(toDay());
+    document.addEventListener('visibilitychange', refresh);
+    window.addEventListener('focus', refresh);
+    return () => {
+      document.removeEventListener('visibilitychange', refresh);
+      window.removeEventListener('focus', refresh);
+    };
+  }, []);
+  return today;
+}
+
+export function KitchenProvider({ children }) {
+  const today = useToday();
+  const [kitchen, dispatch] = useReducer(kitchenReducer, today, load);
+  useEffect(() => save(kitchen), [kitchen]);
+  const value = useMemo(() => ({ ...viewKitchen(kitchen, today), today, dispatch }), [kitchen, today]);
+  return <KitchenContext value={value}>{children}</KitchenContext>;
+}
+
+export const useKitchen = () => useContext(KitchenContext);
