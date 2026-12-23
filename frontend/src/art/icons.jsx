@@ -40,3 +40,44 @@ export function LeafIcon({ size = 24 }) {
     </Svg>
   );
 }
+
+export function ClockIcon({ size = 16 }) {
+  return (
+    <Svg viewBox="0 0 24 24" width={size} height={size}>
+      <circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" strokeWidth="3" />
+      <Stroke d="M12 7v5l3 2" color="currentColor" width={3} />
+    </Svg>
+  );
+}
+
+export function CloseIcon({ size = 15 }) {
+  return (
+    <Svg viewBox="0 0 24 24" width={size} height={size}>
+      <Stroke d="M5 5l14 14 M19 5L5 19" color="currentColor" width={3.4} />
+    </Svg>
+  );
+}
+
+export function PlusIcon({ size = 24 }) {
+  return (
+    <Svg viewBox="0 0 24 24" width={size} height={size}>
+      <Stroke d="M12 5v14 M5 12h14" color="currentColor" width={3} />
+    </Svg>
+  );
+}
+
+export function MinusIcon({ size = 24 }) {
+  return (
+    <Svg viewBox="0 0 24 24" width={size} height={size}>
+      <Stroke d="M5 12h14" color="currentColor" width={3} />
+    </Svg>
+  );
+}
+
+export function SearchIcon({ size = 24 }) {
+  return (
+    <Svg viewBox="0 0 24 24" width={size} height={size}>
+      <Stroke d="M16 16l5 5 M18 10.5a7.5 7.5 0 1 1 -15 0a7.5 7.5 0 0 1 15 0" color="currentColor" width={2.6} />
+    </Svg>
+  );
+}

@@ -11,9 +11,11 @@ const PLACES = [
 ];
 
 export default function Basket({ ingredients = [], title, width = 340, ...props }) {
+  // One or two foods go at the back, where the rim does not hide them.
+  const places = ingredients.length > 2 ? PLACES : PLACES.slice(2);
   const placed = ingredients
     .slice(-PLACES.length)
-    .map((id, i) => ({ id, ...PLACES[i] }))
+    .map((id, i) => ({ id, ...places[i] }))
     .sort((a, b) => a.depth - b.depth);
   return (
     <Svg title={title} viewBox="0 0 340 250" width={width} height={(width * 250) / 340} {...props}>
