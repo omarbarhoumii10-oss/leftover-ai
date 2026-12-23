@@ -6,7 +6,7 @@ LeftoverAI is a small cooking game against food waste. You pick what is left in 
 
 ![LeftoverAI mockup](docs/design/leftoverai-mockup.png)
 
-> Status: the Home screen is ready. Fridge, Pot and Dish are placeholders for now. The game is built branch by branch, see the [roadmap](#roadmap).
+> Status: the Home and Fridge screens are ready. Pot and Dish are placeholders for now. The game is built branch by branch, see the [roadmap](#roadmap).
 
 ## What makes it different
 
@@ -130,6 +130,7 @@ frontend/      React app (Vite)
   src/art/         Vector illustrations: pot, ingredients, fridge, basket, dish
   src/components/  Shared buttons, cards, logo and badge
   src/pages/       One file per screen
+  src/state/       The kitchen: foods and basket, saved in the browser
   src/lib/         Logic without UI
 backend/       Express API
 docs/design/   Reference mockup and the source of its vector illustrations
@@ -142,7 +143,7 @@ One branch and one pull request per step.
 - [x] `chore/project-setup`: structure, palette, fonts, README
 - [x] `feat/illustrations`: pot, ingredients, fridge and dish as React components, shared buttons and cards
 - [x] `feat/home`: Home screen and navigation between screens
-- [ ] `feat/fridge`: ingredients with quantity and use-by date, urgent food highlighted, search, basket
+- [x] `feat/fridge`: ingredients with quantity and use-by date, urgent food highlighted, search, basket
 - [ ] `feat/pot`: drag and drop into the pot, with a keyboard and tap alternative
 - [ ] `feat/mealdb-recipes`: recipe search ranked by use-by date, "Smells like" preview
 - [ ] `feat/gemini-recipes`: AI recipe when nothing matches
