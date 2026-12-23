@@ -1,0 +1,33 @@
+.step-tracker {
+  display: flex;
+  gap: 4px;
+  margin: 0;
+  padding: 6px;
+  border-radius: 24px;
+  background: var(--track);
+  color: var(--track-text);
+  list-style: none;
+}
+
+.step-tracker li {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  height: 40px;
+  padding: 0 20px;
+  border-radius: 18px;
+  font-family: var(--font-display);
+  font-weight: 600;
+}
+
+.step-tracker li[aria-current] {
+  background: var(--white);
+  color: var(--aubergine);
+}
+
+@media (max-width: 760px) {
+  .step-tracker li {
+    padding: 0 12px;
+    font-size: 0.875rem;
+  }
+}
