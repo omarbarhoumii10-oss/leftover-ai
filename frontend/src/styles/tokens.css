@@ -1,0 +1,25 @@
+/* Design tokens, taken from docs/design/leftoverai-mockup.png */
+:root {
+  --cream: #fff8ec;
+  --oat: #f6e3c0;
+  --yolk: #ffcf5c;
+  --carrot: #ff9b3d;
+  --tomato: #e8482f;
+  --sprout: #bfe08a;
+  --leaf: #27803f;
+  --leaf-dark: #1b5f2d;
+  --mint: #ddf1eb;
+  --plum: #6e5560;
+  --aubergine: #3a2230;
+  --white: #ffffff;
+
+  --font-display: 'Poppins', system-ui, sans-serif;
+  --font-body: 'Inter', system-ui, sans-serif;
+
+  --radius-control: 23px;
+  --radius-card: 28px;
+  --radius-panel: 36px;
+
+  /* Thick bottom edge of a button. It sinks by 4px when pressed. */
+  --edge: 6px;
+}
