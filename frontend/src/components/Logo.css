@@ -1,0 +1,22 @@
+.logo {
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: 1.6875rem;
+  letter-spacing: -0.02em;
+  color: var(--aubergine);
+}
+
+.logo-ai {
+  color: var(--leaf);
+}
+
+.logo-on-dark {
+  color: var(--white);
+}
+
+.logo-on-dark .logo-ai {
+  color: var(--yolk);
+}

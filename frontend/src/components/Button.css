@@ -1,0 +1,81 @@
+.button {
+  --height: 64px;
+  --face: var(--leaf);
+  --side: var(--leaf-dark);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  min-height: var(--height);
+  padding: 0 32px;
+  border: 0;
+  border-radius: var(--radius-control);
+  background: var(--face);
+  box-shadow: 0 var(--edge) 0 var(--side);
+  color: var(--white);
+  font-family: var(--font-display);
+  font-weight: 600;
+  font-size: 1.25rem;
+  line-height: 1;
+  cursor: pointer;
+  transition: transform 90ms ease-out, box-shadow 90ms ease-out;
+}
+
+.button:hover {
+  filter: brightness(1.05);
+}
+
+.button:active {
+  transform: translateY(4px);
+  box-shadow: 0 calc(var(--edge) - 4px) 0 var(--side);
+}
+
+.button-secondary {
+  --face: var(--white);
+  --side: #e5cfa6;
+  color: var(--aubergine);
+}
+
+.button-quiet {
+  --height: 48px;
+  --face: var(--oat);
+  padding: 0 20px;
+  border-radius: 17px;
+  box-shadow: none;
+  color: var(--aubergine);
+  font-size: 1rem;
+}
+
+.button-quiet:active {
+  box-shadow: none;
+}
+
+.button-large {
+  --height: 80px;
+  padding: 0 44px;
+  border-radius: 29px;
+  font-size: 1.5625rem;
+}
+
+.button-huge {
+  --height: 124px;
+  --edge: 9px;
+  padding: 0 80px;
+  border-radius: 36px;
+  font-size: 2.625rem;
+}
+
+.button:disabled {
+  --face: #eadfcb;
+  --side: #d8c9ac;
+  color: var(--plum);
+  cursor: default;
+  filter: none;
+  transform: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .button {
+    transition: none;
+  }
+}
