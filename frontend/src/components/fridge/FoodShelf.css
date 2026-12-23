@@ -1,0 +1,56 @@
+.food-shelf-title {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 0 20px 18px;
+  font-weight: 600;
+  font-size: 1.125rem;
+  line-height: 1.3;
+  letter-spacing: 0;
+}
+
+/* Every row of cards stands on a glass shelf, however many rows there are. */
+.food-shelf {
+  --card: 16.5rem;
+  --row: calc(var(--card) + 22px);
+  --space: 40px;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(136px, 1fr));
+  grid-auto-rows: var(--card);
+  gap: calc(var(--space) + 22px) 24px;
+  margin: 0;
+  padding: 0 20px 22px;
+  background: repeating-linear-gradient(
+    to bottom,
+    transparent 0 calc(var(--row) - 16px),
+    #a9d8ce calc(var(--row) - 16px) var(--row),
+    transparent var(--row) calc(var(--row) + var(--space))
+  );
+  border-radius: 0 0 8px 8px;
+  list-style: none;
+}
+
+.food-shelf li {
+  min-width: 0;
+}
+
+@media (min-width: 1200px) {
+  .food-shelf {
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 1499px) {
+  .food-shelf {
+    column-gap: 16px;
+    padding-inline: 14px;
+  }
+
+  .food-shelf-title {
+    padding-inline: 14px;
+  }
+
+  .food-shelf .ingredient-card-name {
+    font-size: 1.0625rem;
+  }
+}
