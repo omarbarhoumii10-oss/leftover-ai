@@ -1,0 +1,15 @@
+.steam {
+  animation: steam 3.2s ease-in-out infinite;
+}
+
+@keyframes steam {
+  50% {
+    transform: translateY(-12px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .steam {
+    animation: none;
+  }
+}

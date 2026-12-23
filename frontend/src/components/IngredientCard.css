@@ -1,0 +1,91 @@
+.ingredient-card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  width: 100%;
+  min-height: 264px;
+  padding: 26px 12px 20px;
+  border: 0;
+  border-radius: var(--radius-card);
+  background: var(--white);
+  box-shadow: 0 8px 18px -8px rgb(40 90 82 / 0.3);
+  cursor: pointer;
+  transition: transform 160ms ease-out;
+}
+
+.ingredient-card:hover {
+  transform: translateY(-4px);
+}
+
+.ingredient-card[aria-pressed='true'] {
+  box-shadow: 0 0 0 4px var(--leaf), 0 16px 24px -10px rgb(27 95 45 / 0.45);
+  transform: translateY(-8px);
+}
+
+/* The selected border is already green, so the focus ring sits outside it. */
+.ingredient-card:focus-visible {
+  outline-offset: 6px;
+}
+
+.ingredient-card-name {
+  margin-top: 8px;
+  font-family: var(--font-display);
+  font-weight: 600;
+  font-size: 1.1875rem;
+}
+
+.ingredient-card-quantity {
+  margin-bottom: 8px;
+  color: var(--plum);
+  font-size: 0.9375rem;
+}
+
+.ingredient-card-check {
+  position: absolute;
+  top: -12px;
+  right: -10px;
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  border: 4px solid var(--white);
+  border-radius: 50%;
+  background: var(--leaf);
+  color: var(--white);
+}
+
+.freshness {
+  padding: 7px 10px;
+  border-radius: 10px;
+  font-weight: 600;
+  font-size: 0.875rem;
+  line-height: 1;
+}
+
+.freshness-fine {
+  background: #e6f3e4;
+  color: #1f6732;
+}
+
+.freshness-soon {
+  background: #ffebc2;
+  color: #7a4b00;
+}
+
+.freshness-today {
+  background: #ffe1da;
+  color: #a32512;
+}
+
+.freshness-expired {
+  background: var(--aubergine);
+  color: var(--white);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ingredient-card {
+    transition: none;
+  }
+}

@@ -6,7 +6,7 @@ LeftoverAI is a small cooking game against food waste. You pick what is left in 
 
 ![LeftoverAI mockup](docs/design/leftoverai-mockup.png)
 
-> Status: project setup. The page only shows the palette and fonts for now. The game is built branch by branch, see the [roadmap](#roadmap).
+> Status: illustrations. The page shows a gallery of the drawings and shared components for now. The game is built branch by branch, see the [roadmap](#roadmap).
 
 ## What makes it different
 
@@ -34,13 +34,13 @@ A recipe that uses everything scores 100%. On a tie, the recipe with fewer missi
 A running total of food saved (g), money saved (€) and CO2 avoided, with levels and badges such as "Anti-waste chef" or "7 days without waste". It is stored in the browser with `localStorage`: no account, but clearing the browser data resets it.
 
 - The impact counts once per cooked dish, when the player finishes it. Replaying the animation adds nothing.
-- "7 days without waste" means 7 days in a row using the app with no ingredient left in the fridge past its date.
+- "7 days without waste" means 7 days in a row with no ingredient past its date in the fridge.
 
 ### 3. Zero shopping mode
 
-A switch that only shows recipes you can cook right now with the chosen ingredients. Water, salt, pepper and oil are assumed to be in the kitchen. Anything else missing hides the recipe.
+A switch that only shows recipes you can cook right now with the chosen ingredients. These basics are assumed to be in the kitchen: water, salt, pepper, oil, garlic, butter, flour and sugar. Anything else missing hides the recipe.
 
-TheMealDB alone cannot feed this mode: in a check of 790 of its recipes, none could be cooked with just the ten ingredients of the mockup and those basics. Most zero shopping recipes will come from Gemini. The backend checks the ingredient list of each AI recipe and rejects it if it needs something else.
+TheMealDB alone cannot feed this mode: in a check of 790 of its recipes, only one (Shakshouka) could be cooked with just the ten ingredients of the mockup and those basics. Most zero shopping recipes will come from Gemini. The backend checks the ingredient list of each AI recipe and rejects it if it needs something else.
 
 ## How it plays
 
@@ -113,7 +113,7 @@ npm run dev
 | Frontend | http://localhost:5173 |
 | Backend  | http://localhost:3001/api/health |
 
-Other commands: `npm test` runs the backend tests, `npm run build` builds the frontend.
+Other commands: `npm test` runs the frontend and backend tests, `npm run build` builds the frontend.
 
 ### Gemini key
 
@@ -127,6 +127,9 @@ Other commands: `npm test` runs the backend tests, `npm run build` builds the fr
 
 ```
 frontend/      React app (Vite)
+  src/art/         Vector illustrations: pot, ingredients, fridge, basket, dish
+  src/components/  Shared buttons, cards, logo and badge
+  src/lib/         Logic without UI
 backend/       Express API
 docs/design/   Reference mockup and the source of its vector illustrations
 ```
@@ -136,7 +139,7 @@ docs/design/   Reference mockup and the source of its vector illustrations
 One branch and one pull request per step.
 
 - [x] `chore/project-setup`: structure, palette, fonts, README
-- [ ] `feat/illustrations`: pot, ingredients, fridge and dish as React components, shared buttons and cards
+- [x] `feat/illustrations`: pot, ingredients, fridge and dish as React components, shared buttons and cards
 - [ ] `feat/home`: Home screen and navigation between screens
 - [ ] `feat/fridge`: ingredients with quantity and use-by date, urgent food highlighted, search, basket
 - [ ] `feat/pot`: drag and drop into the pot, with a keyboard and tap alternative
