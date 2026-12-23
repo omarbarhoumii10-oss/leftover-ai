@@ -24,10 +24,14 @@ test.each([
   expect(html.match(/<h1/g)).toHaveLength(1);
 });
 
-test('the screens lead from the fridge to the dish', () => {
+test('the screens lead to the fridge', () => {
   expect(open('/')).toMatch(/<a[^>]*href="\/fridge"[^>]*>Open my fridge/);
-  expect(open('/fridge')).toMatch(/<a[^>]*href="\/pot"/);
-  expect(open('/pot')).toMatch(/<a[^>]*href="\/dish"/);
+  expect(open('/dish')).toMatch(/<a[^>]*href="\/fridge"/);
+});
+
+test('an empty basket cannot go to the pot', () => {
+  expect(open('/fridge')).toMatch(/<button[^>]*disabled=""[^>]*>Take it to the pot/);
+  expect(open('/pot')).toMatch(/<a[^>]*href="\/fridge"[^>]*>Open my fridge/);
 });
 
 test('the current screen is marked in the navigation', () => {

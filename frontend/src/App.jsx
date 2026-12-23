@@ -6,17 +6,20 @@ import HomePage from './pages/HomePage.jsx';
 import NotFoundPage from './pages/NotFoundPage.jsx';
 import PotPage from './pages/PotPage.jsx';
 import RecipesPage from './pages/RecipesPage.jsx';
+import { KitchenProvider } from './state/KitchenProvider.jsx';
 
 export default function App() {
   return (
-    <Routes>
-      <Route path="/" element={<HomePage />} />
-      <Route path="/recipes" element={<RecipesPage />} />
-      <Route path="/about" element={<AboutPage />} />
-      <Route path="/fridge" element={<FridgePage />} />
-      <Route path="/pot" element={<PotPage />} />
-      <Route path="/dish" element={<DishPage />} />
-      <Route path="*" element={<NotFoundPage />} />
-    </Routes>
+    <KitchenProvider>
+      <Routes>
+        <Route path="/" element={<HomePage />} />
+        <Route path="/recipes" element={<RecipesPage />} />
+        <Route path="/about" element={<AboutPage />} />
+        <Route path="/fridge" element={<FridgePage />} />
+        <Route path="/pot" element={<PotPage />} />
+        <Route path="/dish" element={<DishPage />} />
+        <Route path="*" element={<NotFoundPage />} />
+      </Routes>
+    </KitchenProvider>
   );
 }
