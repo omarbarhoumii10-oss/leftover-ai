@@ -31,3 +31,12 @@ export function RecipeBookIcon({ size = 56 }) {
     </Svg>
   );
 }
+
+export function LeafIcon({ size = 24 }) {
+  return (
+    <Svg viewBox="0 0 24 24" width={size} height={size}>
+      <path d="M4 20 C2 9 9 3 21 3 C21 15 15 22 4 20Z" fill="#3E9A4B" />
+      <Stroke d="M4 20 C8 14 11 11 16 8" color="#BFE08A" width={2} />
+    </Svg>
+  );
+}
