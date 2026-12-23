@@ -20,6 +20,9 @@
   --radius-card: 28px;
   --radius-panel: 36px;
 
+  /* Space between the content and the window edges */
+  --gutter: clamp(20px, 4vw, 64px);
+
   /* Thick bottom edge of a button. It sinks by 4px when pressed. */
   --edge: 6px;
 }

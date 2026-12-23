@@ -1,0 +1,164 @@
+/* The floor is a flat band across the whole window, behind the fridge and the features. */
+.home {
+  --floor: 196px;
+  display: flex;
+  flex-direction: column;
+  min-height: 100svh;
+  background: linear-gradient(to top, var(--oat) var(--floor), var(--cream) var(--floor));
+}
+
+.home-stage {
+  position: relative;
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  width: 100%;
+  max-width: 1600px;
+  margin: 0 auto;
+  padding: 0 var(--gutter);
+}
+
+.home-intro {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: center;
+  gap: 28px;
+  width: 50%;
+  padding: 16px 0 32px;
+}
+
+.home-intro h1 {
+  font-size: clamp(2.5rem, 4.75vw, 4.75rem);
+}
+
+.home-intro h1 span {
+  display: block;
+  color: var(--leaf);
+}
+
+.home-intro p {
+  max-width: 560px;
+  color: var(--plum);
+  font-size: 1.375rem;
+}
+
+.home-fridge {
+  position: absolute;
+  right: 24px;
+  bottom: 28px;
+  width: min(780px, 49%, 100svh - 132px);
+  height: auto;
+  pointer-events: none;
+}
+
+.home-features {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 26px;
+  width: max-content;
+  height: var(--floor);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.home-features li {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+
+.home-features svg {
+  flex-shrink: 0;
+}
+
+.home-features h2 {
+  font-weight: 600;
+  font-size: 1.125rem;
+  line-height: 1.5;
+  letter-spacing: 0;
+}
+
+.home-features p {
+  color: var(--plum);
+}
+
+/* Not enough room beside the pot for icons and text on one line. */
+@media (max-width: 1560px) {
+  .home-features {
+    gap: 32px;
+  }
+
+  .home-features li {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 6px;
+  }
+}
+
+@media (max-width: 1160px) {
+  .home-features {
+    gap: 20px;
+  }
+
+  .home-features p {
+    display: none;
+  }
+
+  .home-features h2 {
+    font-size: 1rem;
+  }
+}
+
+@media (max-width: 900px) {
+  .home {
+    background: var(--cream);
+  }
+
+  .home-intro {
+    flex: none;
+    gap: 22px;
+    width: auto;
+  }
+
+  .home-intro p {
+    font-size: 1.125rem;
+  }
+
+  .home-fridge {
+    position: relative;
+    right: auto;
+    bottom: auto;
+    align-self: center;
+    width: min(100%, 520px);
+    margin-bottom: -28px;
+  }
+
+  .home-features {
+    z-index: -1;
+    flex-direction: column;
+    align-items: flex-start;
+    width: auto;
+    height: auto;
+    margin: 0 calc(var(--gutter) * -1);
+    padding: 64px var(--gutter) 48px;
+    background: var(--oat);
+  }
+
+  .home-features li {
+    flex-direction: row;
+    align-items: center;
+    gap: 16px;
+  }
+
+  .home-features p {
+    display: block;
+  }
+
+  .home-stage {
+    z-index: 0;
+  }
+}

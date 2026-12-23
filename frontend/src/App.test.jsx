@@ -1,0 +1,36 @@
+import { renderToString } from 'react-dom/server';
+import { StaticRouter } from 'react-router';
+import { expect, test } from 'vitest';
+import App from './App.jsx';
+
+const open = (path) =>
+  renderToString(
+    <StaticRouter location={path}>
+      <App />
+    </StaticRouter>,
+  );
+
+test.each([
+  ['/', 'Waste nothing.'],
+  ['/recipes', 'Saved recipes'],
+  ['/about', 'About LeftoverAI'],
+  ['/fridge', 'What needs eating?'],
+  ['/pot', 'Into the pot'],
+  ['/dish', 'Your dish'],
+  ['/nope', 'Nothing on this shelf'],
+])('%s shows "%s"', (path, heading) => {
+  const html = open(path);
+  expect(html).toContain(heading);
+  expect(html.match(/<h1/g)).toHaveLength(1);
+});
+
+test('the screens lead from the fridge to the dish', () => {
+  expect(open('/')).toMatch(/<a[^>]*href="\/fridge"[^>]*>Open my fridge/);
+  expect(open('/fridge')).toMatch(/<a[^>]*href="\/pot"/);
+  expect(open('/pot')).toMatch(/<a[^>]*href="\/dish"/);
+});
+
+test('the current screen is marked in the navigation', () => {
+  expect(open('/about')).toMatch(/<a[^>]*aria-current="page"[^>]*href="\/about"/);
+  expect(open('/pot')).toMatch(/<li[^>]*aria-current="step"[^>]*>Pot/);
+});
