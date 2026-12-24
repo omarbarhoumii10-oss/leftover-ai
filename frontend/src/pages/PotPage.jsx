@@ -41,7 +41,7 @@ export default function PotPage() {
 
 function Kitchen() {
   const { basket, pot, dispatch, noShopping } = useKitchen();
-  const { status, recipes, hidden, retry } = useRecipes(pot, noShopping);
+  const { status, error, recipes, hidden, retry } = useRecipes(pot, noShopping);
   const navigate = useNavigate();
   const reducedMotion = useReducedMotion();
   const [heldId, setHeldId] = useState(null);
@@ -125,7 +125,7 @@ function Kitchen() {
           </ul>
 
           <div className="pot-side">
-            <SmellsLike pot={pot} total={tray.length} status={status} recipes={recipes} hidden={hidden} onRetry={retry} />
+            <SmellsLike pot={pot} total={tray.length} status={status} error={error} recipes={recipes} hidden={hidden} onRetry={retry} />
             <Button size="huge" className="pot-cook" disabled={pot.length === 0 || cooking} onClick={() => setCooking(true)}>
               {cooking ? 'Cooking…' : 'Cook it!'}
             </Button>

@@ -81,6 +81,13 @@ export default function NoDish({ pot, ai, book, bestId }) {
 
   if (book.status === 'ready' && book.hidden > 0) return <NothingWithoutShopping kinds={kinds} ai={ai} />;
 
+  const outdated = [ai.error, book.error].includes('outdated');
+  let rest = `And nothing in our book uses ${listNames(pot.map(foodName))}.`;
+  if (outdated) rest = 'Your ingredients are still in the pot.';
+  else if (book.status === 'error') {
+    rest = 'The recipe book did not open either. Check your connection. Your ingredients are still in the pot.';
+  }
+
   function retry() {
     ai.retry();
     if (book.status === 'error') book.retry();
@@ -101,10 +108,8 @@ export default function NoDish({ pot, ai, book, bestId }) {
         </div>
       }
     >
-      {aiReason(ai.error)}{' '}
-      {book.status === 'error'
-        ? 'The recipe book did not open either. Check your connection. Your ingredients are still in the pot.'
-        : `And nothing in our book uses ${listNames(pot.map(foodName))}.`}
+      {aiReason(outdated ? 'outdated' : ai.error)}{' '}
+      {rest}
     </Placeholder>
   );
 }
