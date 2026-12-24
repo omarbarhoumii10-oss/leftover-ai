@@ -6,7 +6,7 @@ LeftoverAI is a small cooking game against food waste. You pick what is left in 
 
 ![LeftoverAI mockup](docs/design/leftoverai-mockup.png)
 
-> Status: the Home, Fridge and Pot screens are ready. Dish is a placeholder, and "Smells like" shows a made-up name until recipes arrive. The game is built branch by branch, see the [roadmap](#roadmap).
+> Status: playable from the fridge to a real recipe from TheMealDB. AI recipes, cooking mode and the running total of food saved are next. The game is built branch by branch, see the [roadmap](#roadmap).
 
 ## What makes it different
 
@@ -27,7 +27,13 @@ priority = urgency points of the ingredients the recipe uses
          / urgency points of all the chosen ingredients
 ```
 
-A recipe that uses everything scores 100%. On a tie, the recipe with fewer missing ingredients wins. Food past its date is flagged and left out of the suggestions.
+Recipes are sorted in this order:
+
+1. the urgency points of the food to eat today or tomorrow that the recipe uses
+2. its priority: a recipe that uses everything scores 100%
+3. the fewest ingredients to buy, the basics listed [below](#3-zero-shopping-mode) aside
+
+So a recipe that saves today's tomatoes always comes before one that uses three foods that can wait. Food past its date is flagged and left out of the suggestions.
 
 ### 2. See your impact, earn badges
 
@@ -49,7 +55,7 @@ TheMealDB alone cannot feed this mode: in a check of 790 of its recipes, only on
 3. **Pot**: drag them into the pot and watch the "Smells like" preview change. Switch on zero shopping if you like, then press "Cook it!".
 4. **Dish**: the recipe is revealed with its steps and the food saved. Cook it step by step to grow your impact, save it, or replay the reveal.
 
-## Planned architecture
+## Architecture
 
 ```
 ┌────────────────────────┐   /api   ┌─────────────────────┐  1. search   ┌───────────┐
@@ -60,7 +66,11 @@ TheMealDB alone cannot feed this mode: in a check of 790 of its recipes, only on
                                     └─────────────────────┘              └───────────┘
 ```
 
-The backend asks TheMealDB first. Its free tier searches one ingredient at a time, so the backend sends one request per ingredient merges the results, then ranks them by priority. If no recipe matches well enough, Gemini writes one. The browser never sees the API key.
+The backend asks TheMealDB first. Its free tier filters by one ingredient at a time and refuses bursts of requests, so the backend reads the whole recipe book (26 requests, about 790 recipes), keeps it in memory for a day, and matches the ingredients itself. The first search after a start takes a second or two. Gemini, planned in `feat/gemini-recipes`, will write a recipe when nothing matches. The browser never sees the API key.
+
+`POST /api/recipes/search` takes `{ "foods": [{ "kind": "tomato", "name": "Tomato", "daysLeft": 0 }] }` and answers with up to five recipes, best first. An empty list means that nothing matches, a 502 that TheMealDB did not answer.
+
+TheMealDB gives free text and no duration. The backend cuts the text into steps and reads the times written in it. A step without a time gets an estimate, shown with "about".
 
 ## How the impact is estimated
 
@@ -70,7 +80,7 @@ The backend asks TheMealDB first. Its free tier searches one ingredient at a tim
 waste saved = sum of (quantity used × average weight of one unit)
 ```
 
-Only ingredients that the final recipe uses are counted. An ingredient that was in the pot but is not in the recipe saves nothing.
+Only ingredients that the final recipe uses are counted, up to what the recipe asks for: one egg out of two saves 60 g. When a measure cannot be compared ("2 cups", "1 tin"), all of that food counts. An ingredient that was in the pot but is not in the recipe saves nothing.
 
 | Ingredient  | Unit       | Average weight |
 |-------------|------------|----------------|
@@ -79,12 +89,14 @@ Only ingredients that the final recipe uses are counted. An ingredient that was 
 | Cooked rice | 1 bowl     | 250 g |
 | Onion       | 1 piece    | 110 g |
 | Spinach     | 1 handful  | 60 g  |
-| Cheese      | half block | 100 g |
+| Cheese      | 1 block    | 200 g |
 | Chicken     | 1 drumstick| 110 g |
-| Pasta       | half bag   | 250 g |
+| Pasta       | 1 bag      | 500 g |
 | Carrot      | 1 piece    | 70 g  |
 | Mushroom    | 1 piece    | 18 g  |
 | Anything else | 1 portion | 100 g |
+
+The other foods the app knows (apples, bread, milk...) have their weight in `frontend/src/lib/catalog.js`.
 
 Example: 2 tomatoes, 2 eggs, 1 bowl of rice, 1 onion and 1 handful of spinach give 240 + 120 + 250 + 110 + 60 = **780 g**.
 
@@ -130,9 +142,10 @@ frontend/      React app (Vite)
   src/art/         Vector illustrations: pot, ingredients, fridge, basket, dish
   src/components/  Shared buttons, cards, logo and badge
   src/pages/       One file per screen
-  src/state/       The kitchen: foods and basket, saved in the browser
+  src/state/       The kitchen, saved in the browser, and the recipe search
   src/lib/         Logic without UI
 backend/       Express API
+  src/recipes/     TheMealDB client, ranking, steps and times
 docs/design/   Reference mockup and the source of its vector illustrations
 ```
 
@@ -145,10 +158,10 @@ One branch and one pull request per step.
 - [x] `feat/home`: Home screen and navigation between screens
 - [x] `feat/fridge`: ingredients with quantity and use-by date, urgent food highlighted, search, basket
 - [x] `feat/pot`: drag and drop into the pot, with a keyboard and tap alternative
-- [ ] `feat/mealdb-recipes`: recipe search ranked by use-by date, "Smells like" preview
+- [x] `feat/mealdb-recipes`: real recipes ranked by use-by date, "Smells like" preview, Dish screen with steps and waste saved
 - [ ] `feat/gemini-recipes`: AI recipe when nothing matches
 - [ ] `feat/zero-shopping`: zero shopping switch, with a check on AI recipes
-- [ ] `feat/dish`: animated reveal, timed steps, waste saved, replay, saved recipes
+- [ ] `feat/dish`: animated reveal, replay, saved recipes
 - [ ] `feat/cooking-mode`: step-by-step mode with timers
 - [ ] `feat/impact`: food, money and CO2 totals, levels and badges
 - [ ] `ci/github-actions`: tests and build on every pull request
