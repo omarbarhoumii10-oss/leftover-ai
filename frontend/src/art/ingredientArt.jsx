@@ -149,6 +149,125 @@ function Mushroom() {
   );
 }
 
+function Apple() {
+  return (
+    <>
+      <path d="M50 30 C66 18 91 28 90 54 C89 76 72 91 60 90 Q50 87 40 90 C28 91 11 76 10 54 C9 28 34 18 50 30Z" fill="#D8402C" />
+      <path d="M90 54 C89 76 72 91 60 90 Q50 87 40 90 C33 90 25 85 19 77 C50 84 76 66 78 30 C86 35 91 43 90 54Z" fill="#B92F1B" />
+      <ellipse cx="27" cy="46" rx="6" ry="11" fill="#FF8F75" transform="rotate(24 27 46)" />
+      <Stroke d="M50 32 Q49 20 55 10" color="#7A4A28" width={6} />
+      <path d="M56 20 C62 8 76 6 84 10 C80 22 68 26 56 20Z" fill="#3E9A4B" />
+    </>
+  );
+}
+
+function BellPepper() {
+  return (
+    <>
+      <path d="M50 28 C62 18 92 22 90 48 C89 70 78 90 66 90 Q58 90 50 86 Q42 90 34 90 C22 90 11 70 10 48 C8 22 38 18 50 28Z" fill="#FFC02E" />
+      <path d="M90 48 C89 70 78 90 66 90 Q58 90 50 86 C70 80 78 52 72 23 C84 25 91 34 90 48Z" fill="#E39E12" />
+      <Stroke d="M50 34 C44 50 44 68 50 82" color="#E39E12" width={4} />
+      <Stroke d="M22 40 C20 48 22 56 25 62" color="#FFE79A" width={6} />
+      <path d="M32 27 C38 18 62 18 68 27 C60 34 54 30 50 34 C46 30 40 34 32 27Z" fill="#3E9A4B" />
+      <Stroke d="M50 24 Q50 14 58 10" color="#3E9A4B" width={8} />
+    </>
+  );
+}
+
+function Bread() {
+  return (
+    <>
+      <path d="M18 44 C2 26 26 12 50 14 C76 12 98 26 82 44 V80 Q82 90 72 90 H28 Q18 90 18 80Z" fill="#B8732F" />
+      <path d="M26 44 C12 30 32 20 50 21 C68 20 88 30 74 44 V76 Q74 83 67 83 H33 Q26 83 26 76Z" fill="#F0C583" />
+      <Stroke d="M38 38 h6 M58 34 h6 M36 58 h5 M56 54 h6 M46 72 h6" color="#D9A25A" width={5} />
+    </>
+  );
+}
+
+function Broccoli() {
+  return (
+    <>
+      <path d="M40 52 H60 L64 82 Q64 90 56 90 H44 Q36 90 36 82Z" fill="#A9CF73" />
+      <path d="M52 52 H60 L64 82 Q64 90 56 90 H50 C56 80 55 66 52 52Z" fill="#86B251" />
+      <path d="M12 52 C2 40 12 26 24 28 C26 12 46 6 54 16 C66 8 82 18 78 30 C92 32 96 48 86 56 C76 66 22 66 12 52Z" fill="#2F8340" />
+      <circle cx="30" cy="38" r="9" fill="#57AD5C" />
+      <circle cx="50" cy="26" r="9" fill="#57AD5C" />
+      <circle cx="68" cy="40" r="8" fill="#57AD5C" />
+      <circle cx="48" cy="48" r="6" fill="#57AD5C" />
+    </>
+  );
+}
+
+function Courgette() {
+  return (
+    <g transform="rotate(-38 50 50)">
+      <rect x="0" y="34" width="92" height="32" rx="16" fill="#3E8A3F" />
+      <path d="M2 56 H88 C86 62 82 66 76 66 H16 C9 66 4 62 2 56Z" fill="#2C6B30" />
+      <Stroke d="M18 43 H50 M60 43 H70" color="#8CCB6B" width={5} />
+      <path d="M88 42 H98 Q102 50 98 58 H88Z" fill="#A9CF73" />
+    </g>
+  );
+}
+
+function Ham() {
+  return (
+    <>
+      <path d="M12 56 C6 30 28 12 54 14 C80 16 96 36 90 60 C86 80 66 92 44 90 C26 88 15 76 12 56Z" fill="#D9667A" />
+      <path d="M19 55 C14 34 32 20 54 22 C75 24 88 40 83 58 C79 74 63 84 45 82 C30 81 21 71 19 55Z" fill="#FBAEB5" />
+      <circle cx="58" cy="44" r="10" fill="#FFF1E2" />
+      <circle cx="58" cy="44" r="4" fill="#E9CFB4" />
+      <Stroke d="M32 50 Q34 38 42 33 M40 68 Q52 74 64 67" color="#E58793" width={5} />
+    </>
+  );
+}
+
+function Lemon() {
+  return (
+    <g transform="rotate(-24 50 54)">
+      <path d="M4 54 Q10 50 14 46 C22 26 38 20 52 20 C68 20 80 28 87 46 Q92 50 97 54 Q92 60 87 63 C80 80 68 88 52 88 C38 88 22 82 14 63 Q8 60 4 54Z" fill="#FFD63D" />
+      <path d="M97 54 Q92 60 87 63 C80 80 68 88 52 88 C40 88 28 84 20 74 C48 82 76 66 78 32 C82 36 85 41 87 46 Q92 50 97 54Z" fill="#F2B90F" />
+      <Stroke d="M28 44 C32 36 38 32 45 31" color="#FFF1A8" width={6} />
+    </g>
+  );
+}
+
+function Milk() {
+  return (
+    <>
+      <path d="M26 36 L38 16 H64 L76 36Z" fill="#D5E8F3" />
+      <rect x="34" y="8" width="34" height="12" rx="4" fill="#4B8FC4" />
+      <rect x="24" y="34" width="54" height="56" rx="6" fill="#FFFFFF" />
+      <path d="M62 34 H72 Q78 34 78 40 V84 Q78 90 72 90 H62Z" fill="#D5E8F3" />
+      <path d="M24 58 Q38 50 50 58 T78 58 V84 Q78 90 72 90 H30 Q24 90 24 84Z" fill="#6DB0DC" />
+      <path d="M50 64 C56 71 58 74 58 77 A8 8 0 0 1 42 77 C42 74 44 71 50 64Z" fill="#FFFFFF" />
+    </>
+  );
+}
+
+function Potato() {
+  return (
+    <>
+      <path d="M10 58 C6 34 28 20 50 22 C74 16 96 34 92 58 C90 80 70 90 50 90 C28 92 12 80 10 58Z" fill="#D9A25A" />
+      <path d="M92 58 C90 80 70 90 50 90 C36 91 24 86 17 77 C50 84 80 66 80 29 C89 36 94 46 92 58Z" fill="#BD8340" />
+      <Stroke d="M34 48 h7 M56 38 h6 M52 62 h7 M28 66 h5 M70 56 h5" color="#9C6A30" width={5} />
+      <Stroke d="M22 46 Q26 36 36 32" color="#F2CC8F" width={6} />
+    </>
+  );
+}
+
+function Yoghurt() {
+  return (
+    <>
+      <path d="M20 34 H80 L74 82 Q73 90 65 90 H35 Q27 90 26 82Z" fill="#FFFFFF" />
+      <path d="M80 34 L74 82 Q73 90 65 90 H54 C64 80 68 58 67 34Z" fill="#E4DCEB" />
+      <path d="M22 50 H78 L75 74 H25Z" fill="#B9548A" />
+      <path d="M50 54 C56 54 60 58 58 63 C57 68 53 71 50 71 C47 71 43 68 42 63 C40 58 44 54 50 54Z" fill="#FFF8EC" />
+      <rect x="14" y="24" width="72" height="13" rx="6.5" fill="#6DB8AC" />
+      <path d="M78 24 H88 Q96 18 92 12 Q82 12 78 24Z" fill="#8CCDC2" />
+    </>
+  );
+}
+
 // Stands in for any ingredient without a drawing of its own.
 function LeftoverBox() {
   return (
@@ -174,6 +293,16 @@ const DRAWINGS = {
   spinach: Spinach,
   carrot: Carrot,
   mushroom: Mushroom,
+  apple: Apple,
+  'bell-pepper': BellPepper,
+  bread: Bread,
+  broccoli: Broccoli,
+  courgette: Courgette,
+  ham: Ham,
+  lemon: Lemon,
+  milk: Milk,
+  potato: Potato,
+  yoghurt: Yoghurt,
 };
 
 export const DRAWN_INGREDIENTS = Object.keys(DRAWINGS);
