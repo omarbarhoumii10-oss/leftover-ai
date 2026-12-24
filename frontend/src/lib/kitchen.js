@@ -30,11 +30,14 @@ export function sampleKitchen(today) {
   return { foods, basket: [], pot: [] };
 }
 
+// Never added to a sample: only the food of the player counts in the impact.
 function addFood(kitchen, food) {
-  const same = kitchen.foods.find((f) => f.kind === food.kind && f.unit === food.unit && f.useBy === food.useBy);
+  const same = kitchen.foods.find(
+    (f) => !f.sample && f.kind === food.kind && f.unit === food.unit && f.useBy === food.useBy,
+  );
   const id = same?.id ?? Math.max(0, ...kitchen.foods.map((f) => f.id)) + 1;
   const foods = same
-    ? kitchen.foods.map((f) => (f === same ? { ...f, amount: f.amount + food.amount, sample: false } : f))
+    ? kitchen.foods.map((f) => (f === same ? { ...f, amount: f.amount + food.amount } : f))
     : [...kitchen.foods, { ...food, id }];
   return { ...kitchen, foods, basket: kitchen.basket.includes(id) ? kitchen.basket : [...kitchen.basket, id] };
 }
