@@ -6,7 +6,7 @@ LeftoverAI is a small cooking game against food waste. You pick what is left in 
 
 ![LeftoverAI mockup](docs/design/leftoverai-mockup.png)
 
-> Status: playable from the fridge to a real recipe from TheMealDB. Gemini writes a detailed recipe for the exact content of the pot, and TheMealDB steps in when it cannot. Cooking mode and the running total of food saved are next. The game is built branch by branch, see the [roadmap](#roadmap).
+> Status: playable from the fridge to a real recipe from TheMealDB. Gemini writes a detailed recipe for the exact content of the pot, and TheMealDB steps in when it cannot. Cooked dishes add up to a total with levels and badges. Saved recipes and cooking mode are next. The game is built branch by branch, see the [roadmap](#roadmap).
 
 ## What makes it different
 
