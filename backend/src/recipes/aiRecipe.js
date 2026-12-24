@@ -3,6 +3,10 @@ import { score } from './search.js';
 
 export const AI_BASICS = ['water', 'salt', 'pepper', 'oil', 'garlic', 'butter', 'flour', 'sugar'];
 
+// How the finished dish looks, for the drawing of the plate.
+export const LOOKS = ['skillet', 'scramble', 'omelette', 'toast', 'soup', 'pasta', 'salad'];
+export const EGG_STYLES = ['none', 'fried', 'scrambled', 'boiled'];
+
 const MIN_STEPS = 3;
 const MAX_STEPS = 12;
 const MAX_MINUTES = 240;
@@ -102,6 +106,9 @@ export function readAiRecipe(json, foods) {
       ],
       steps,
       minutes: steps.reduce((sum, s) => sum + s.minutes, 0),
+      // Only a drawing: a strange value is no reason to refuse a good recipe.
+      look: LOOKS.includes(answer.look) ? answer.look : null,
+      eggs: EGG_STYLES.includes(answer.eggs) ? answer.eggs : null,
       estimated: true,
     },
   };
