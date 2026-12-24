@@ -6,7 +6,7 @@ LeftoverAI is a small cooking game against food waste. You pick what is left in 
 
 ![LeftoverAI mockup](docs/design/leftoverai-mockup.png)
 
-> Status: playable from the fridge to a real recipe from TheMealDB. AI recipes, cooking mode and the running total of food saved are next. The game is built branch by branch, see the [roadmap](#roadmap).
+> Status: playable from the fridge to a real recipe from TheMealDB. Gemini writes a detailed recipe for the exact content of the pot, and TheMealDB steps in when it cannot. Cooking mode and the running total of food saved are next. The game is built branch by branch, see the [roadmap](#roadmap).
 
 ## What makes it different
 
@@ -58,19 +58,44 @@ TheMealDB alone cannot feed this mode: in a check of 790 of its recipes, only on
 ## Architecture
 
 ```
-┌────────────────────────┐   /api   ┌─────────────────────┐  1. search   ┌───────────┐
-│ React + Vite           │ ───────► │ Node + Express      │ ───────────► │ TheMealDB │
+┌────────────────────────┐   /api   ┌─────────────────────┐  1. write    ┌───────────┐
+│ React + Vite           │ ───────► │ Node + Express      │ ───────────► │ Gemini    │
 │ Framer Motion          │ ◄─────── │ holds the Gemini key│              └───────────┘
 └────────────────────────┘          │                     │  2. fallback ┌───────────┐
-                                    │                     │ ───────────► │ Gemini    │
+                                    │                     │ ───────────► │ TheMealDB │
                                     └─────────────────────┘              └───────────┘
 ```
 
-The backend asks TheMealDB first. Its free tier filters by one ingredient at a time and refuses bursts of requests, so the backend reads the whole recipe book (26 requests, about 790 recipes), keeps it in memory for a day, and matches the ingredients itself. The first search after a start takes a second or two. Gemini, planned in `feat/gemini-recipes`, will write a recipe when nothing matches. The browser never sees the API key.
+"Smells like", on the Pot screen, shows the best recipe of TheMealDB. "Cook it!" then asks Gemini for a recipe written for this very pot. The player can look at the recipes of TheMealDB while waiting, and gets the best one if Gemini fails.
+
+### Recipes from TheMealDB
+
+Its free tier filters by one ingredient at a time and refuses bursts of requests, so the backend reads the whole recipe book (26 requests, about 790 recipes), keeps it in memory for a day, and matches the ingredients itself. The first search after a start takes a second or two.
 
 `POST /api/recipes/search` takes `{ "foods": [{ "kind": "tomato", "name": "Tomato", "daysLeft": 0 }] }` and answers with up to five recipes, best first. An empty list means that nothing matches, a 502 that TheMealDB did not answer.
 
 TheMealDB gives free text and no duration. The backend cuts the text into steps and reads the times written in it. A step without a time gets an estimate, shown with "about".
+
+### Recipes from Gemini
+
+`POST /api/recipes/ai` takes the same foods with their quantity, `{ "kind": "tomato", "name": "Tomato", "amount": 2, "unit": "piece", "daysLeft": 0 }`, and answers with one `recipe` in the same format. It took about 20 seconds in our tests. The main model, `gemini-3.8-flash`, gets 28 seconds. If it hangs or fails, `gemini-3.5-flash-lite` takes over: less inspired, but it answers in a few seconds.
+
+Gemini must answer in a fixed JSON format: how to cut, how hot, how long, and the sign that each step is done. The backend then refuses a recipe that lists anything else than the pot and the basics, uses more than there is, or leaves out food to eat today or tomorrow. It cannot check every word of the steps, so the screen says that an AI wrote them.
+
+| Error | Meaning |
+|-------|---------|
+| `ai-off` | No key in `backend/.env` |
+| `ai-key` | Google refuses the key |
+| `ai-quota` | The quota of the key is used up |
+| `ai-busy` | Google is overloaded |
+| `ai-timeout` | No answer in time from either model, 45 seconds in all |
+| `ai-not-food` | Something in the pot cannot be eaten |
+| `ai-bad-answer` | The recipe did not pass the checks |
+| `ai-unavailable` | Anything else, such as no connection |
+
+The error is the one of the last model tried.
+
+The backend keeps the recipe of a pot for a day to save the quota. Only the food list is sent to Google. The key stays in the backend: it is never sent to the browser nor written in the logs.
 
 ## How the impact is estimated
 
@@ -133,7 +158,9 @@ Other commands: `npm test` runs the frontend and backend tests, `npm run build` 
 2. Copy `backend/.env.example` to `backend/.env`.
 3. Set `GEMINI_API_KEY` in `backend/.env`, then restart `npm run dev`.
 
-`/api/health` then answers `"geminiConfigured": true`, which means a key is set, not that Google has accepted it. `backend/.env` is ignored by git. Never put the key in `frontend/`: everything there is sent to the browser.
+`/api/health` then answers `"geminiConfigured": true`, which means a key is set, not that Google has accepted it. Without a key, the game works with TheMealDB alone. To try another Gemini 3 model, set `GEMINI_MODEL` in the same file.
+
+`backend/.env` is ignored by git. Never put the key in `frontend/`: everything there is sent to the browser.
 
 ## Project structure
 
@@ -145,7 +172,7 @@ frontend/      React app (Vite)
   src/state/       The kitchen, saved in the browser, and the recipe search
   src/lib/         Logic without UI
 backend/       Express API
-  src/recipes/     TheMealDB client, ranking, steps and times
+  src/recipes/     TheMealDB and Gemini clients, ranking, steps and times
 docs/design/   Reference mockup and the source of its vector illustrations
 ```
 
@@ -159,7 +186,7 @@ One branch and one pull request per step.
 - [x] `feat/fridge`: ingredients with quantity and use-by date, urgent food highlighted, search, basket
 - [x] `feat/pot`: drag and drop into the pot, with a keyboard and tap alternative
 - [x] `feat/mealdb-recipes`: real recipes ranked by use-by date, "Smells like" preview, Dish screen with steps and waste saved
-- [ ] `feat/gemini-recipes`: AI recipe when nothing matches
+- [x] `feat/gemini-recipes`: detailed AI recipe for the exact pot, with TheMealDB as a fallback
 - [ ] `feat/zero-shopping`: zero shopping switch, with a check on AI recipes
 - [ ] `feat/dish`: animated reveal, replay, saved recipes
 - [ ] `feat/cooking-mode`: step-by-step mode with timers
