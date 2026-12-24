@@ -1,7 +1,7 @@
 import { useId, useRef, useState } from 'react';
 import { MinusIcon, PlusIcon, SearchIcon } from '../../art/icons.jsx';
 import Ingredient from '../../art/Ingredient.jsx';
-import { CATALOG, foodName, MAX_AMOUNT, MIN_AMOUNT, parseFood, quantityLabel } from '../../lib/catalog.js';
+import { CATALOG, foodName, MAX_AMOUNT, MIN_AMOUNT, parseFood, quantityLabel } from '../../../../shared/catalog.js';
 import { addDays, isDay } from '../../lib/dates.js';
 import Button from '../Button.jsx';
 import './AddFood.css';

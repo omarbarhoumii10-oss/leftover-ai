@@ -5,7 +5,8 @@ import DishScene from '../components/dish/DishScene.jsx';
 import NoDish from '../components/dish/NoDish.jsx';
 import RecipePanel from '../components/dish/RecipePanel.jsx';
 import GameScreen from '../components/GameScreen.jsx';
-import { foodName } from '../lib/catalog.js';
+import NoShoppingSwitch from '../components/NoShoppingSwitch.jsx';
+import { foodName } from '../../../shared/catalog.js';
 import { listNames } from '../lib/dish.js';
 import { isUrgent } from '../lib/freshness.js';
 import { aiReason } from '../lib/recipes.js';
@@ -16,9 +17,9 @@ import { useAiRecipe, useRecipes } from '../state/useRecipes.js';
 import './DishPage.css';
 
 export default function DishPage() {
-  const { pot } = useKitchen();
+  const { pot, noShopping } = useKitchen();
   const ai = useAiRecipe(pot);
-  const book = useRecipes(pot);
+  const book = useRecipes(pot, noShopping);
   const [best] = book.recipes;
   const all = ai.recipe ? [ai.recipe, ...book.recipes] : book.recipes;
 
@@ -32,7 +33,7 @@ export default function DishPage() {
   return (
     <GameScreen screen="dish" step={recipe ? 'Enjoy!' : 'Cook'}>
       {recipe ? (
-        <Reveal recipe={recipe} others={all.filter((r) => r !== recipe)} pot={pot} ai={ai} />
+        <Reveal recipe={recipe} others={all.filter((r) => r !== recipe)} pot={pot} ai={ai} hidden={book.hidden} />
       ) : (
         <NoDish pot={pot} ai={ai} book={book} bestId={best?.id} />
       )}
@@ -62,7 +63,7 @@ function AiNews({ ai }) {
   );
 }
 
-function Reveal({ recipe, others, pot, ai }) {
+function Reveal({ recipe, others, pot, ai, hidden }) {
   const saved = pot.filter((f) => recipe.uses.includes(f.kind));
   const left = pot.filter((f) => !recipe.uses.includes(f.kind));
   const cannotWait = left.filter((f) => isUrgent(f.daysLeft));
@@ -88,9 +89,10 @@ function Reveal({ recipe, others, pot, ai }) {
             {cannotWait.length > 0 && ` Still to eat by tomorrow: ${listNames(cannotWait.map(foodName))}.`}
           </p>
         )}
-        {others.length > 0 && (
-          <nav className="dish-others" aria-label="Other recipes for your pot">
-            <h2>Not in the mood? Try another</h2>
+        <nav className="dish-others" aria-label="Other recipes for your pot">
+          <h2>Not in the mood? Try another</h2>
+          <NoShoppingSwitch />
+          {others.length > 0 && (
             <ul>
               {others.map((other) => (
                 <li key={other.id}>
@@ -100,8 +102,13 @@ function Reveal({ recipe, others, pot, ai }) {
                 </li>
               ))}
             </ul>
-          </nav>
-        )}
+          )}
+          {hidden > 0 && (
+            <p>
+              {hidden} {hidden === 1 ? 'recipe is' : 'recipes are'} hidden: not certain without shopping.
+            </p>
+          )}
+        </nav>
       </div>
       <RecipePanel recipe={recipe} />
     </div>

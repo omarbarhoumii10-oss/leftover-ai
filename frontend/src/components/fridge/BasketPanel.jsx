@@ -2,7 +2,7 @@ import { AnimatePresence, motion, MotionConfig } from 'framer-motion';
 import Basket from '../../art/Basket.jsx';
 import { CloseIcon } from '../../art/icons.jsx';
 import Ingredient from '../../art/Ingredient.jsx';
-import { foodName } from '../../lib/catalog.js';
+import { foodName } from '../../../../shared/catalog.js';
 import Button from '../Button.jsx';
 import './BasketPanel.css';
 

@@ -8,7 +8,7 @@ import Placeholder from '../components/Placeholder.jsx';
 import PotScene from '../components/pot/PotScene.jsx';
 import SmellsLike from '../components/pot/SmellsLike.jsx';
 import TrayItem from '../components/pot/TrayItem.jsx';
-import { foodName } from '../lib/catalog.js';
+import { foodName } from '../../../shared/catalog.js';
 import { potMessage } from '../lib/pot.js';
 import { usePage } from '../lib/usePage.js';
 import { useKitchen } from '../state/KitchenProvider.jsx';
@@ -40,8 +40,8 @@ export default function PotPage() {
 }
 
 function Kitchen() {
-  const { basket, pot, dispatch } = useKitchen();
-  const { status, recipes, retry } = useRecipes(pot);
+  const { basket, pot, dispatch, noShopping } = useKitchen();
+  const { status, recipes, hidden, retry } = useRecipes(pot, noShopping);
   const navigate = useNavigate();
   const reducedMotion = useReducedMotion();
   const [heldId, setHeldId] = useState(null);
@@ -125,7 +125,7 @@ function Kitchen() {
           </ul>
 
           <div className="pot-side">
-            <SmellsLike pot={pot} total={tray.length} status={status} recipes={recipes} onRetry={retry} />
+            <SmellsLike pot={pot} total={tray.length} status={status} recipes={recipes} hidden={hidden} onRetry={retry} />
             <Button size="huge" className="pot-cook" disabled={pot.length === 0 || cooking} onClick={() => setCooking(true)}>
               {cooking ? 'Cooking…' : 'Cook it!'}
             </Button>

@@ -1,6 +1,6 @@
 import { CheckIcon, ClockIcon, CloseIcon } from '../art/icons.jsx';
 import Ingredient from '../art/Ingredient.jsx';
-import { foodName, quantityLabel } from '../lib/catalog.js';
+import { foodName, quantityLabel } from '../../../shared/catalog.js';
 import { freshness, isExpired, isUrgent } from '../lib/freshness.js';
 import Button from './Button.jsx';
 import './IngredientCard.css';
