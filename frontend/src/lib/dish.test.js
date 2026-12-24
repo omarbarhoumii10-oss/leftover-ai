@@ -11,6 +11,11 @@ test('the plate fills up as the steps name the food', () => {
   expect(plateSteps(steps, ['eggs', 'tomato', 'rice'])).toEqual([['tomato'], ['tomato', 'eggs'], ['tomato', 'eggs', 'rice']]);
 });
 
+test('a step that lists its food is trusted', () => {
+  const steps = [{ text: 'Keep the eggs aside.', uses: ['onion'] }, { text: 'Serve.', uses: [] }];
+  expect(plateSteps(steps, ['eggs', 'onion'])).toEqual([['onion'], ['onion', 'eggs']]);
+});
+
 test('any name typed by the player is safe', () => {
   const steps = [{ text: 'Slice the leeks.' }, { text: 'Serve.' }];
   expect(plateSteps(steps, ['other:leek', 'other:c++ (raw'])).toEqual([['other:leek'], ['other:leek', 'other:c++ (raw']]);

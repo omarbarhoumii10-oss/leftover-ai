@@ -4,17 +4,39 @@ import Button from '../Button.jsx';
 
 const withMeasure = ({ name, measure }) => (measure ? `${name} (${measure})` : name);
 
-function Ingredients({ title, items }) {
-  if (items.length === 0) return null;
+function Ingredients({ title, items, none }) {
+  if (items.length === 0 && !none) return null;
   return (
     <div>
       <dt>{title}</dt>
-      <dd>{items.map(withMeasure).join(', ')}</dd>
+      <dd>{items.map(withMeasure).join(', ') || none}</dd>
     </div>
   );
 }
 
-// What the recipe needs, then its steps. Times that TheMealDB does not give are marked "about".
+// AI recipes also have a title and a sign that the step is done.
+function StepText({ number, step }) {
+  return (
+    <div className="recipe-step-text">
+      {step.title && (
+        <h3>
+          {number}. {step.title}
+        </h3>
+      )}
+      <p>
+        {!step.title && `${number}. `}
+        {step.text}
+      </p>
+      {step.doneWhen && (
+        <p className="recipe-done-when">
+          <strong>It’s ready when:</strong> {step.doneWhen}
+        </p>
+      )}
+    </div>
+  );
+}
+
+// What the recipe needs, then its steps. Estimated times are marked "about".
 export default function RecipePanel({ recipe }) {
   const { ingredients, steps, uses } = recipe;
   const plates = plateSteps(steps, uses);
@@ -26,16 +48,14 @@ export default function RecipePanel({ recipe }) {
       </h2>
       <dl className="recipe-ingredients">
         <Ingredients title="From your pot" items={ingredients.filter((i) => i.kind)} />
-        <Ingredients title="You also need" items={ingredients.filter((i) => !i.kind && !i.basic)} />
+        <Ingredients title="You also need" items={ingredients.filter((i) => !i.kind && !i.basic)} none="Nothing to buy!" />
         <Ingredients title="Kitchen basics" items={ingredients.filter((i) => i.basic)} />
       </dl>
       <ol className="recipe-steps">
         {steps.map((step, i) => (
           <li key={i}>
             <Dish ingredients={plates[i]} size={82} />
-            <p>
-              {i + 1}. {step.text}
-            </p>
+            <StepText number={i + 1} step={step} />
             <span>
               {step.estimated && 'about '}
               {duration(step.minutes, true)}
@@ -45,9 +65,13 @@ export default function RecipePanel({ recipe }) {
       </ol>
       <div className="recipe-end">
         <Button to="/fridge">Back to the fridge</Button>
-        <a href={recipe.url} target="_blank" rel="noreferrer">
-          Recipe from {recipe.source}
-        </a>
+        {recipe.url ? (
+          <a href={recipe.url} target="_blank" rel="noreferrer">
+            Recipe from {recipe.source}
+          </a>
+        ) : (
+          <p>Written by {recipe.source}, an AI. Times are estimates: trust your eyes, and check that meat is cooked through.</p>
+        )}
       </div>
     </section>
   );

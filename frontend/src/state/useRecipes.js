@@ -1,42 +1,56 @@
 import { useEffect, useState } from 'react';
-import { findRecipes, knownRecipes, searchKey } from '../lib/recipes.js';
+import { aiSearch, bookSearch } from '../lib/recipes.js';
 
 // Food often goes in the pot in quick succession: wait for a short pause before searching.
 const SETTLE = 250;
 
-// Recipes for the foods in the pot. status: empty, loading, ready or error.
-export function useRecipes(foods) {
-  const key = searchKey(foods);
+// status: empty, loading, ready or error.
+function useSearch(search, foods) {
+  const key = search.keyOf(foods);
   const [answer, setAnswer] = useState({});
   const [attempt, setAttempt] = useState(0);
   const isEmpty = foods.length === 0;
 
   useEffect(() => {
-    if (isEmpty || knownRecipes(key)) return undefined;
+    if (isEmpty || search.known(key)) return undefined;
     const controller = new AbortController();
     const timer = setTimeout(async () => {
+      let error;
       try {
-        await findRecipes(key, controller.signal);
-        if (!controller.signal.aborted) setAnswer({ key });
-      } catch {
-        if (!controller.signal.aborted) setAnswer({ key, failed: true });
+        await search.find(key, controller.signal);
+      } catch (failure) {
+        error = failure.code ?? 'unavailable';
       }
+      if (!controller.signal.aborted) setAnswer({ key, error });
     }, SETTLE);
     return () => {
       clearTimeout(timer);
       controller.abort();
     };
-  }, [key, isEmpty, attempt]);
+  }, [search, key, isEmpty, attempt]);
 
   function retry() {
     setAnswer({});
     setAttempt((n) => n + 1);
   }
 
-  const recipes = knownRecipes(key);
+  const result = isEmpty ? undefined : search.known(key);
+  const error = !result && answer.key === key ? answer.error : undefined;
   let status = 'loading';
   if (isEmpty) status = 'empty';
-  else if (recipes) status = 'ready';
-  else if (answer.key === key && answer.failed) status = 'error';
-  return { status, recipes: recipes ?? [], retry };
+  else if (result) status = 'ready';
+  else if (error) status = 'error';
+  return { status, result, error, retry };
+}
+
+// Recipes of TheMealDB for the foods in the pot, best first.
+export function useRecipes(foods) {
+  const { result, ...search } = useSearch(bookSearch, foods);
+  return { ...search, recipes: result ?? [] };
+}
+
+// The recipe Gemini writes for the foods in the pot. It takes around twenty seconds.
+export function useAiRecipe(foods) {
+  const { result, ...search } = useSearch(aiSearch, foods);
+  return { ...search, recipe: result };
 }

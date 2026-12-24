@@ -19,6 +19,13 @@ test.each([
   ['', null],
 ])('"%s" of tomatoes is %s g', (measure, grams) => expect(neededGrams(measure, tomato)).toBe(grams));
 
+test('a measure in the unit of the fridge is exact', () => {
+  const rice = { kind: 'rice', amount: 1, unit: 'bowl' };
+  expect(neededGrams('1/2 bowl', rice)).toBe(125);
+  expect(neededGrams('200g', rice)).toBeNull();
+  expect(neededGrams('2 slices', { kind: 'bread', amount: 3, unit: 'slice' })).toBe(80);
+});
+
 const recipe = (...ingredients) => ({
   uses: [...new Set(ingredients.map(([kind]) => kind))],
   ingredients: ingredients.map(([kind, measure]) => ({ kind, measure })),

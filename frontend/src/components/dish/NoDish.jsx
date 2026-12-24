@@ -1,0 +1,79 @@
+import Dish from '../../art/Dish.jsx';
+import Pot from '../../art/Pot.jsx';
+import { foodName } from '../../lib/catalog.js';
+import { listNames } from '../../lib/dish.js';
+import { aiReason } from '../../lib/recipes.js';
+import Button from '../Button.jsx';
+import Placeholder from '../Placeholder.jsx';
+
+// The Dish screen while there is no recipe to show.
+export default function NoDish({ pot, ai, book, bestId }) {
+  if (pot.length === 0) {
+    return (
+      <Placeholder
+        art={<Dish size={340} />}
+        title="Your plate is empty"
+        action={
+          <Button to="/fridge" variant="secondary">
+            Open my fridge
+          </Button>
+        }
+      >
+        Put something in the pot first, then cook it.
+      </Placeholder>
+    );
+  }
+
+  const kinds = pot.map((f) => f.kind);
+  if (ai.status === 'loading') {
+    return (
+      <Placeholder
+        art={<Pot steaming ingredients={kinds} mood="delighted" width={420} />}
+        title="Writing a recipe just for your pot…"
+        action={
+          bestId && (
+            <Button to={`/dish?recipe=${bestId}`} variant="secondary">
+              Show me one from the book
+            </Button>
+          )
+        }
+      >
+        <span role="status">Usually 20 seconds, 45 at most. Every cut, every minute, only with what you have.</span>
+      </Placeholder>
+    );
+  }
+  if (book.status === 'loading') {
+    return (
+      <Placeholder art={<Pot steaming ingredients={kinds} width={420} />} title="Opening the recipe book…">
+        <span role="status">{aiReason(ai.error)} Looking for a recipe in our book instead.</span>
+      </Placeholder>
+    );
+  }
+
+  function retry() {
+    ai.retry();
+    if (book.status === 'error') book.retry();
+  }
+
+  return (
+    <Placeholder
+      art={<Pot ingredients={kinds} width={420} />}
+      title={book.status === 'error' ? 'The kitchen is closed' : 'No recipe for this one'}
+      action={
+        <div className="no-dish-actions">
+          <Button variant="secondary" onClick={retry}>
+            Try again
+          </Button>
+          <Button to="/fridge" variant="quiet">
+            Add something else
+          </Button>
+        </div>
+      }
+    >
+      {aiReason(ai.error)}{' '}
+      {book.status === 'error'
+        ? 'The recipe book did not open either. Check your connection. Your ingredients are still in the pot.'
+        : `And nothing in our book uses ${listNames(pot.map(foodName))}.`}
+    </Placeholder>
+  );
+}
