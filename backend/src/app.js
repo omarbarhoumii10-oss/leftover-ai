@@ -1,6 +1,8 @@
 import express from 'express';
+import { createMealdb } from './recipes/mealdb.js';
+import { recipesRouter } from './recipes/route.js';
 
-export function createApp({ geminiApiKey } = {}) {
+export function createApp({ geminiApiKey, mealdb = createMealdb() } = {}) {
   const app = express();
   app.use(express.json({ limit: '10kb' }));
 
@@ -8,6 +10,7 @@ export function createApp({ geminiApiKey } = {}) {
   app.get('/api/health', (req, res) => {
     res.json({ status: 'ok', geminiConfigured: Boolean(geminiApiKey) });
   });
+  app.use('/api/recipes', recipesRouter(mealdb));
 
   return app;
 }
