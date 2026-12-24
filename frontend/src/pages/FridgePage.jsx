@@ -34,7 +34,7 @@ export default function FridgePage() {
           {empty && (
             <div className="fridge-note">
               <p>Your fridge is empty. Add what you have with the search bar.</p>
-              <Button variant="quiet" onClick={() => dispatch({ type: 'fillSample', today })}>
+              <Button variant="quiet" onClick={() => dispatch({ type: 'fillSample' })}>
                 Fill it with sample food
               </Button>
             </div>
