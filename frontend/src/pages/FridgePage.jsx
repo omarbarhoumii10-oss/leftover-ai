@@ -19,7 +19,7 @@ export default function FridgePage() {
   const empty = urgent.length + later.length + expired.length === 0;
 
   return (
-    <GameScreen step="Fridge">
+    <GameScreen screen="fridge" step="Add ingredients">
       <div className="fridge">
         <div className="fridge-inside">
           <div className="fridge-top">
