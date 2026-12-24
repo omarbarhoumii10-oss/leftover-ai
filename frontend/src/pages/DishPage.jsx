@@ -1,45 +1,76 @@
 import { useSearchParams } from 'react-router';
-import Dish from '../art/Dish.jsx';
 import Ingredient from '../art/Ingredient.jsx';
-import Pot from '../art/Pot.jsx';
 import Button from '../components/Button.jsx';
 import DishScene from '../components/dish/DishScene.jsx';
+import NoDish from '../components/dish/NoDish.jsx';
 import RecipePanel from '../components/dish/RecipePanel.jsx';
 import GameScreen from '../components/GameScreen.jsx';
-import Placeholder from '../components/Placeholder.jsx';
 import { foodName } from '../lib/catalog.js';
 import { listNames } from '../lib/dish.js';
 import { isUrgent } from '../lib/freshness.js';
+import { aiReason } from '../lib/recipes.js';
 import { usePage } from '../lib/usePage.js';
 import { wasteSaved } from '../lib/waste.js';
 import { useKitchen } from '../state/KitchenProvider.jsx';
-import { useRecipes } from '../state/useRecipes.js';
+import { useAiRecipe, useRecipes } from '../state/useRecipes.js';
 import './DishPage.css';
 
 export default function DishPage() {
   const { pot } = useKitchen();
-  const { status, recipes, retry } = useRecipes(pot);
-  // ?recipe= keeps the choice in the address, so Back and reload work.
+  const ai = useAiRecipe(pot);
+  const book = useRecipes(pot);
+  const [best] = book.recipes;
+  const all = ai.recipe ? [ai.recipe, ...book.recipes] : book.recipes;
+
+  // The recipe written for the pot comes first, the book steps in when there is none.
+  // ?recipe= keeps the choice of the player in the address, so Back and reload work.
   const [params] = useSearchParams();
-  const recipe = recipes.find((r) => r.id === params.get('recipe')) ?? recipes[0];
+  const chosen = all.find((r) => r.id === params.get('recipe'));
+  const recipe = chosen ?? ai.recipe ?? (ai.status === 'error' ? best : undefined);
   usePage(recipe?.name ?? 'Dish');
 
   return (
     <GameScreen screen="dish" step={recipe ? 'Enjoy!' : 'Cook'}>
-      {recipe ? <Reveal recipe={recipe} recipes={recipes} pot={pot} /> : <NoDish status={status} pot={pot} onRetry={retry} />}
+      {recipe ? (
+        <Reveal recipe={recipe} others={all.filter((r) => r !== recipe)} pot={pot} ai={ai} />
+      ) : (
+        <NoDish pot={pot} ai={ai} book={book} bestId={best?.id} />
+      )}
     </GameScreen>
   );
 }
 
-function Reveal({ recipe, recipes, pot }) {
+// Tells what happens to the AI recipe while one from the book is shown.
+function AiNews({ ai }) {
+  if (ai.status === 'loading') {
+    return (
+      <p className="dish-news" role="status">
+        Your own recipe is still being written. It will show up below.
+      </p>
+    );
+  }
+  if (ai.status !== 'error') return null;
+  return (
+    <div className="dish-news" role="status">
+      <p>{aiReason(ai.error)} Here is one from our book.</p>
+      {ai.error !== 'ai-off' && (
+        <Button variant="quiet" onClick={ai.retry}>
+          Ask again
+        </Button>
+      )}
+    </div>
+  );
+}
+
+function Reveal({ recipe, others, pot, ai }) {
   const saved = pot.filter((f) => recipe.uses.includes(f.kind));
   const left = pot.filter((f) => !recipe.uses.includes(f.kind));
   const cannotWait = left.filter((f) => isUrgent(f.daysLeft));
-  const others = recipes.filter((r) => r !== recipe);
   return (
     <div className="dish">
       <div className="dish-show">
         <h1 className={recipe.name.length > 28 ? 'dish-long-name' : undefined}>{recipe.name}</h1>
+        {recipe !== ai.recipe && <AiNews ai={ai} />}
         <DishScene name={recipe.name} uses={recipe.uses} grams={wasteSaved(recipe, pot)} />
         <div className="dish-saved">
           <p>You’re saving these ingredients from the bin!</p>
@@ -63,8 +94,8 @@ function Reveal({ recipe, recipes, pot }) {
             <ul>
               {others.map((other) => (
                 <li key={other.id}>
-                  <Button to={`/dish?recipe=${other.id}`} variant="quiet">
-                    {other.name}
+                  <Button to={`/dish?recipe=${other.id}`} variant={other === ai.recipe ? 'secondary' : 'quiet'}>
+                    {other === ai.recipe ? `Written for you: ${other.name}` : other.name}
                   </Button>
                 </li>
               ))}
@@ -74,61 +105,5 @@ function Reveal({ recipe, recipes, pot }) {
       </div>
       <RecipePanel recipe={recipe} />
     </div>
-  );
-}
-
-function NoDish({ status, pot, onRetry }) {
-  if (status === 'empty') {
-    return (
-      <Placeholder
-        art={<Dish size={340} />}
-        title="Your plate is empty"
-        action={
-          <Button to="/fridge" variant="secondary">
-            Open my fridge
-          </Button>
-        }
-      >
-        Put something in the pot first, then cook it.
-      </Placeholder>
-    );
-  }
-  const kinds = pot.map((f) => f.kind);
-  if (status === 'loading') {
-    return (
-      <div role="status">
-        <Placeholder art={<Pot steaming ingredients={kinds} width={420} />} title="Stirring the pot…">
-          Looking for the recipe that saves the most.
-        </Placeholder>
-      </div>
-    );
-  }
-  if (status === 'error') {
-    return (
-      <Placeholder
-        art={<Pot ingredients={kinds} width={420} />}
-        title="The recipe book is stuck"
-        action={
-          <Button variant="secondary" onClick={onRetry}>
-            Try again
-          </Button>
-        }
-      >
-        We could not reach it. Check your connection. Your ingredients are still in the pot.
-      </Placeholder>
-    );
-  }
-  return (
-    <Placeholder
-      art={<Pot ingredients={kinds} width={420} />}
-      title="No recipe for this one"
-      action={
-        <Button to="/fridge" variant="secondary">
-          Add something else
-        </Button>
-      }
-    >
-      Nothing in our book uses {listNames(pot.map(foodName))}. An egg, an onion or a tomato opens many recipes.
-    </Placeholder>
   );
 }
