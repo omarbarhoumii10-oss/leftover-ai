@@ -43,7 +43,7 @@ function StepText({ number, step }) {
 }
 
 // What the recipe needs, then its steps. Estimated times are marked "about".
-export default function RecipePanel({ recipe }) {
+export default function RecipePanel({ recipe, onCook }) {
   const { ingredients, steps, uses } = recipe;
   const plates = plateSteps(steps, uses);
   return (
@@ -75,7 +75,10 @@ export default function RecipePanel({ recipe }) {
         ))}
       </ol>
       <div className="recipe-end">
-        <Button to="/fridge">Back to the fridge</Button>
+        <Button onClick={onCook}>I cooked it!</Button>
+        <Button to="/fridge" variant="quiet">
+          Back to the fridge
+        </Button>
         {recipe.url ? (
           <a href={recipe.url} target="_blank" rel="noreferrer">
             Recipe from {recipe.source}
