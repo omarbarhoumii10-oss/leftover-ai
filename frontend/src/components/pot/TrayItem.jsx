@@ -2,7 +2,7 @@ import { animate, motion, useMotionValue } from 'framer-motion';
 import { useRef } from 'react';
 import { CheckIcon } from '../../art/icons.jsx';
 import Ingredient from '../../art/Ingredient.jsx';
-import { foodName } from '../../lib/catalog.js';
+import { foodName } from '../../../../shared/catalog.js';
 
 const BACK = { type: 'spring', stiffness: 420, damping: 30 };
 

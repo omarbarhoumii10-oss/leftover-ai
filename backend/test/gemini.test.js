@@ -61,9 +61,10 @@ test('the answer becomes a recipe like those of TheMealDB', async () => {
     priority: 9 / 11,
     uses: ['tomato', 'rice'],
     missing: 0,
+    noShopping: true,
     ingredients: [
-      { name: 'Tomato', measure: '2', kind: 'tomato', basic: false },
-      { name: 'Cooked rice', measure: '1/2 bowl', kind: 'rice', basic: false },
+      { name: 'Tomato', measure: '2', kind: 'tomato', basic: false, enough: true },
+      { name: 'Cooked rice', measure: '1/2 bowl', kind: 'rice', basic: false, enough: true },
       { name: 'Oil', measure: '1 tablespoon', kind: null, basic: true },
     ],
     steps: ANSWER.steps.map((s) => ({ ...s, estimated: true })),
@@ -86,6 +87,7 @@ test('the request imposes the format and keeps the key in a header', async () =>
 test('the same food bought twice keeps two dates', async () => {
   const { calls, gemini } = fake(reply({
     ...ANSWER,
+    name: 'Tomato stew',
     ingredients: [{ key: 'tomato', amount: 2 }, { key: 'tomato 2', amount: 1 }],
     steps: [step(['tomato']), step(['tomato 2']), step([])],
   }));
@@ -159,6 +161,8 @@ const BAD = {
   'more food than there is': { ...ANSWER, ingredients: [{ key: 'tomato', amount: 3 }, { key: 'rice', amount: 1 }] },
   'urgent food left out': { ...ANSWER, ingredients: [{ key: 'tomato', amount: 2 }], steps: [step(['tomato']), step([]), step([])] },
   'an ingredient that no step uses': { ...ANSWER, steps: [step(['tomato']), step([]), step([])] },
+  'a step that asks for cream': { ...ANSWER, steps: [step(['tomato', 'rice'], { text: 'Stir in a splash of cream.' }), step([]), step([])] },
+  'a step with an onion that is in the pot but not in the recipe': { ...ANSWER, steps: [step(['tomato', 'rice'], { text: 'Fry the onion.' }), step([]), step([])] },
   'too few steps': { ...ANSWER, steps: [step(['tomato', 'rice'])] },
   'an empty step': { ...ANSWER, steps: [step(['tomato', 'rice'], { text: '' }), step([]), step([])] },
   'an impossible time': { ...ANSWER, steps: [step(['tomato', 'rice'], { minutes: 0 }), step([]), step([])] },

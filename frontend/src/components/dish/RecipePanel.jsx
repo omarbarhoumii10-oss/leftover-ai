@@ -2,6 +2,12 @@ import Dish from '../../art/Dish.jsx';
 import { duration, plateSteps } from '../../lib/dish.js';
 import Button from '../Button.jsx';
 
+// What the pot is short of. A kind can be asked for twice, such as onions for the sauce and the top.
+const shortOf = (ingredients) =>
+  ingredients
+    .filter((i) => i.enough === false)
+    .map(({ name, measure }) => ({ name: `more ${name}`, measure: `${measure} in all` }));
+
 const withMeasure = ({ name, measure }) => (measure ? `${name} (${measure})` : name);
 
 function Ingredients({ title, items, none }) {
@@ -48,7 +54,12 @@ export default function RecipePanel({ recipe }) {
       </h2>
       <dl className="recipe-ingredients">
         <Ingredients title="From your pot" items={ingredients.filter((i) => i.kind)} />
-        <Ingredients title="You also need" items={ingredients.filter((i) => !i.kind && !i.basic)} none="Nothing to buy!" />
+        <Ingredients
+          title="You also need"
+          items={[...ingredients.filter((i) => !i.kind && !i.basic), ...shortOf(ingredients)]}
+          none={recipe.noShopping && 'Nothing to buy!'}
+        />
+        <Ingredients title="Check you have" items={ingredients.filter((i) => i.enough === null)} />
         <Ingredients title="Kitchen basics" items={ingredients.filter((i) => i.basic)} />
       </dl>
       <ol className="recipe-steps">

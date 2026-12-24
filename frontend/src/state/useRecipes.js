@@ -1,12 +1,12 @@
 import { useEffect, useState } from 'react';
-import { aiSearch, bookSearch } from '../lib/recipes.js';
+import { aiSearch, bookSearch, withoutShopping } from '../lib/recipes.js';
 
 // Food often goes in the pot in quick succession: wait for a short pause before searching.
 const SETTLE = 250;
 
 // status: empty, loading, ready or error.
-function useSearch(search, foods) {
-  const key = search.keyOf(foods);
+function useSearch(search, foods, noShopping) {
+  const key = search.keyOf(foods, noShopping);
   const [answer, setAnswer] = useState({});
   const [attempt, setAttempt] = useState(0);
   const isEmpty = foods.length === 0;
@@ -43,10 +43,11 @@ function useSearch(search, foods) {
   return { status, result, error, retry };
 }
 
-// Recipes of TheMealDB for the foods in the pot, best first.
-export function useRecipes(foods) {
-  const { result, ...search } = useSearch(bookSearch, foods);
-  return { ...search, recipes: result ?? [] };
+// Recipes of TheMealDB for the foods in the pot, best first. `hidden` counts those that need shopping.
+export function useRecipes(foods, noShopping) {
+  const { result, ...search } = useSearch(bookSearch, foods, noShopping);
+  const recipes = result?.recipes ?? [];
+  return { ...search, recipes: noShopping ? withoutShopping(recipes) : recipes, hidden: result?.hidden ?? 0 };
 }
 
 // The recipe Gemini writes for the foods in the pot. It takes around twenty seconds.

@@ -1,3 +1,4 @@
+import { strangeFoods } from './foodWords.js';
 import { score } from './search.js';
 
 export const AI_BASICS = ['water', 'salt', 'pepper', 'oil', 'garlic', 'butter', 'flour', 'sugar'];
@@ -35,7 +36,12 @@ function findProblem(answer, foods) {
     if (!Array.isArray(step.uses) || !step.uses.every((key) => used.has(key))) return 'step with an unlisted food';
     step.uses.forEach((key) => cooked.add(key));
   }
-  return cooked.size === used.size ? null : 'food missing from the steps';
+  if (cooked.size !== used.size) return 'food missing from the steps';
+
+  // The lists can be right and the text still ask for cream.
+  const words = [name, ...basics.map((b) => b.quantity), ...steps.flatMap((s) => [s.title, s.text, s.doneWhen])];
+  const strange = strangeFoods(words.join('\n'), foods.filter((f) => used.has(f.key)));
+  return strange.length === 0 ? null : `needs shopping (${strange.join(', ')})`;
 }
 
 // 0.5 reads "1/2", 1.5 reads "1 1/2".
@@ -81,10 +87,11 @@ export function readAiRecipe(json, foods) {
       ...score(foods, new Set(uses)),
       uses,
       missing: 0,
+      noShopping: true,
       ingredients: [
         ...answer.ingredients.map(({ key, amount }) => {
           const food = byKey.get(key);
-          return { name: food.name, measure: measure(food, amount), kind: food.kind, basic: false };
+          return { name: food.name, measure: measure(food, amount), kind: food.kind, basic: false, enough: true };
         }),
         ...answer.basics.map(({ name, quantity }) => ({
           name: name[0].toUpperCase() + name.slice(1),

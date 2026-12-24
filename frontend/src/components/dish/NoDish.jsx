@@ -1,10 +1,39 @@
 import Dish from '../../art/Dish.jsx';
 import Pot from '../../art/Pot.jsx';
-import { foodName } from '../../lib/catalog.js';
+import { foodName } from '../../../../shared/catalog.js';
 import { listNames } from '../../lib/dish.js';
 import { aiReason } from '../../lib/recipes.js';
+import { useKitchen } from '../../state/KitchenProvider.jsx';
 import Button from '../Button.jsx';
 import Placeholder from '../Placeholder.jsx';
+
+// The AI failed, and the recipes of the book are all hidden by the zero shopping mode.
+function NothingWithoutShopping({ kinds, ai }) {
+  const { setNoShopping } = useKitchen();
+  return (
+    <Placeholder
+      art={<Pot ingredients={kinds} width={420} />}
+      title="Nothing without shopping"
+      action={
+        <div className="no-dish-actions">
+          <Button to="/fridge" variant="secondary">
+            Add an ingredient
+          </Button>
+          <Button variant="quiet" onClick={() => setNoShopping(false)}>
+            Switch the mode off
+          </Button>
+          {ai.error !== 'ai-off' && (
+            <Button variant="quiet" onClick={ai.retry}>
+              Ask the AI again
+            </Button>
+          )}
+        </div>
+      }
+    >
+      {aiReason(ai.error)} And no recipe in our book is certain to work without shopping.
+    </Placeholder>
+  );
+}
 
 // The Dish screen while there is no recipe to show.
 export default function NoDish({ pot, ai, book, bestId }) {
@@ -50,6 +79,15 @@ export default function NoDish({ pot, ai, book, bestId }) {
     );
   }
 
+  if (book.status === 'ready' && book.hidden > 0) return <NothingWithoutShopping kinds={kinds} ai={ai} />;
+
+  const outdated = [ai.error, book.error].includes('outdated');
+  let rest = `And nothing in our book uses ${listNames(pot.map(foodName))}.`;
+  if (outdated) rest = 'Your ingredients are still in the pot.';
+  else if (book.status === 'error') {
+    rest = 'The recipe book did not open either. Check your connection. Your ingredients are still in the pot.';
+  }
+
   function retry() {
     ai.retry();
     if (book.status === 'error') book.retry();
@@ -70,10 +108,8 @@ export default function NoDish({ pot, ai, book, bestId }) {
         </div>
       }
     >
-      {aiReason(ai.error)}{' '}
-      {book.status === 'error'
-        ? 'The recipe book did not open either. Check your connection. Your ingredients are still in the pot.'
-        : `And nothing in our book uses ${listNames(pot.map(foodName))}.`}
+      {aiReason(outdated ? 'outdated' : ai.error)}{' '}
+      {rest}
     </Placeholder>
   );
 }

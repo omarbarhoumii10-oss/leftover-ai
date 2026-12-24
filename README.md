@@ -44,9 +44,15 @@ A running total of food saved (g), money saved (€) and CO2 avoided, with level
 
 ### 3. Zero shopping mode
 
-A switch that only shows recipes you can cook right now with the chosen ingredients. These basics are assumed to be in the kitchen: water, salt, pepper, oil, garlic, butter, flour and sugar. Anything else missing hides the recipe.
+A switch on the Pot and Dish screens that only shows recipes you can cook right now with what is in the pot. The choice is saved in the browser. These basics are assumed to be in the kitchen: water, salt, pepper, oil, garlic, butter, flour and sugar. Anything else missing hides the recipe.
 
-TheMealDB alone cannot feed this mode: in a check of 790 of its recipes, only one (Shakshouka) could be cooked with just the ten ingredients of the mockup and those basics. Most zero shopping recipes will come from Gemini. The backend checks the ingredient list of each AI recipe and rejects it if it needs something else.
+The promise is strict, so a recipe is hidden unless it is certain:
+
+- every ingredient is in the pot or in the basics
+- the pot holds enough of it, counted with the [average weights](#food-saved) below: a recipe with four eggs is hidden if you have two
+- a measure that cannot be compared, such as "1 cup" of tomatoes, hides the recipe too
+
+Few recipes of TheMealDB pass: none out of 790 with the ten sample foods. Gemini does most of the work here. Its recipes never need shopping, whatever the switch says: the backend checks the ingredient list and the quantities, and refuses a recipe whose text names a common food that is not in it. That last check uses a word list, so it can miss a rare food.
 
 ## How it plays
 
@@ -72,13 +78,13 @@ TheMealDB alone cannot feed this mode: in a check of 790 of its recipes, only on
 
 Its free tier filters by one ingredient at a time and refuses bursts of requests, so the backend reads the whole recipe book (26 requests, about 790 recipes), keeps it in memory for a day, and matches the ingredients itself. The first search after a start takes a second or two.
 
-`POST /api/recipes/search` takes `{ "foods": [{ "kind": "tomato", "name": "Tomato", "daysLeft": 0 }] }` and answers with up to five recipes, best first. An empty list means that nothing matches, a 502 that TheMealDB did not answer.
+`POST /api/recipes/search` takes `{ "foods": [{ "kind": "tomato", "name": "Tomato", "amount": 2, "unit": "piece", "daysLeft": 0 }], "noShopping": false }` and answers with up to five `recipes`, best first. With `noShopping`, `hidden` is the number of recipes left out. An empty list means that nothing matches, a 502 that TheMealDB did not answer.
 
 TheMealDB gives free text and no duration. The backend cuts the text into steps and reads the times written in it. A step without a time gets an estimate, shown with "about".
 
 ### Recipes from Gemini
 
-`POST /api/recipes/ai` takes the same foods with their quantity, `{ "kind": "tomato", "name": "Tomato", "amount": 2, "unit": "piece", "daysLeft": 0 }`, and answers with one `recipe` in the same format. It took about 20 seconds in our tests. The main model, `gemini-3.8-flash`, gets 28 seconds. If it hangs or fails, `gemini-3.5-flash-lite` takes over: less inspired, but it answers in a few seconds.
+`POST /api/recipes/ai` takes the same `foods` and answers with one `recipe` in the same format. It took about 20 seconds in our tests. The main model, `gemini-3.8-flash`, gets 28 seconds. If it hangs or fails, `gemini-3.5-flash-lite` takes over: less inspired, but it answers in a few seconds.
 
 Gemini must answer in a fixed JSON format: how to cut, how hot, how long, and the sign that each step is done. The backend then refuses a recipe that lists anything else than the pot and the basics, uses more than there is, or leaves out food to eat today or tomorrow. It cannot check every word of the steps, so the screen says that an AI wrote them.
 
@@ -121,7 +127,7 @@ Only ingredients that the final recipe uses are counted, up to what the recipe a
 | Mushroom    | 1 piece    | 18 g  |
 | Anything else | 1 portion | 100 g |
 
-The other foods the app knows (apples, bread, milk...) have their weight in `frontend/src/lib/catalog.js`.
+The other foods the app knows (apples, bread, milk...) have their weight in `shared/catalog.js`.
 
 Example: 2 tomatoes, 2 eggs, 1 bowl of rice, 1 onion and 1 handful of spinach give 240 + 120 + 250 + 110 + 60 = **780 g**.
 
@@ -173,6 +179,7 @@ frontend/      React app (Vite)
   src/lib/         Logic without UI
 backend/       Express API
   src/recipes/     TheMealDB and Gemini clients, ranking, steps and times
+shared/        Foods, weights and measures, used by both
 docs/design/   Reference mockup and the source of its vector illustrations
 ```
 
@@ -187,7 +194,7 @@ One branch and one pull request per step.
 - [x] `feat/pot`: drag and drop into the pot, with a keyboard and tap alternative
 - [x] `feat/mealdb-recipes`: real recipes ranked by use-by date, "Smells like" preview, Dish screen with steps and waste saved
 - [x] `feat/gemini-recipes`: detailed AI recipe for the exact pot, with TheMealDB as a fallback
-- [ ] `feat/zero-shopping`: zero shopping switch, with a check on AI recipes
+- [x] `feat/zero-shopping`: zero shopping switch, with a check on quantities and AI recipes
 - [ ] `feat/dish`: animated reveal, replay, saved recipes
 - [ ] `feat/cooking-mode`: step-by-step mode with timers
 - [ ] `feat/impact`: food, money and CO2 totals, levels and badges
