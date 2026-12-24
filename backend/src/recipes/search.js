@@ -12,7 +12,7 @@ export const urgencyPoints = (daysLeft) => {
 
 const sum = (numbers) => numbers.reduce((total, n) => total + n, 0);
 
-function score(foods, usedKinds) {
+export function score(foods, usedKinds) {
   const points = foods.filter((f) => usedKinds.has(f.kind)).map((f) => urgencyPoints(f.daysLeft));
   return {
     // Food to eat today or tomorrow counts before everything else.
