@@ -1,5 +1,6 @@
 import { expect, test } from 'vitest';
-import { neededGrams, wasteSaved } from './waste.js';
+import { neededGrams } from '../../../shared/measures.js';
+import { wasteSaved } from './waste.js';
 
 const tomato = { kind: 'tomato', amount: 2, unit: 'piece' };
 const egg = { kind: 'eggs', amount: 2, unit: 'piece' };
@@ -15,6 +16,10 @@ test.each([
   ['1 kg', 1000],
   ['2 cups', null],
   ['1 tin', null],
+  ['1 large tin', null],
+  ['2 medium, finely chopped', 240],
+  ['2 plus 1 for later', null],
+  ['1 (400g) tin', null],
   ['Chopped', null],
   ['', null],
 ])('"%s" of tomatoes is %s g', (measure, grams) => expect(neededGrams(measure, tomato)).toBe(grams));

@@ -3,6 +3,7 @@ import { toDay } from '../lib/dates.js';
 import { kitchenReducer, parseKitchen, sampleKitchen, viewKitchen } from '../lib/kitchen.js';
 
 const STORAGE_KEY = 'leftover-ai:kitchen';
+const NO_SHOPPING_KEY = 'leftover-ai:no-shopping';
 const KitchenContext = createContext(null);
 
 // Storage can be missing or blocked: the game then works without saving.
@@ -17,6 +18,22 @@ function load(today) {
 function save(kitchen) {
   try {
     localStorage.setItem(STORAGE_KEY, JSON.stringify(kitchen));
+  } catch {
+    // Nothing to do, see load().
+  }
+}
+
+function loadNoShopping() {
+  try {
+    return localStorage.getItem(NO_SHOPPING_KEY) === 'on';
+  } catch {
+    return false;
+  }
+}
+
+function saveNoShopping(on) {
+  try {
+    localStorage.setItem(NO_SHOPPING_KEY, on ? 'on' : 'off');
   } catch {
     // Nothing to do, see load().
   }
@@ -41,7 +58,12 @@ export function KitchenProvider({ children }) {
   const today = useToday();
   const [kitchen, dispatch] = useReducer(kitchenReducer, today, load);
   useEffect(() => save(kitchen), [kitchen]);
-  const value = useMemo(() => ({ ...viewKitchen(kitchen, today), today, dispatch }), [kitchen, today]);
+  const [noShopping, setNoShopping] = useState(loadNoShopping);
+  useEffect(() => saveNoShopping(noShopping), [noShopping]);
+  const value = useMemo(
+    () => ({ ...viewKitchen(kitchen, today), today, dispatch, noShopping, setNoShopping }),
+    [kitchen, today, noShopping],
+  );
   return <KitchenContext value={value}>{children}</KitchenContext>;
 }
 

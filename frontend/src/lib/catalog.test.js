@@ -1,5 +1,5 @@
 import { expect, test } from 'vitest';
-import { foodName, parseFood, quantityLabel } from './catalog.js';
+import { foodName, parseFood, quantityLabel } from '../../../shared/catalog.js';
 
 test.each([
   ['half a lemon', 'lemon', 0.5, 'Lemon', 'Half left'],
