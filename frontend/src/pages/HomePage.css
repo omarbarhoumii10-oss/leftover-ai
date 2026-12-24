@@ -44,6 +44,11 @@
   font-size: 1.375rem;
 }
 
+.home-impact {
+  color: var(--leaf-dark);
+  font-weight: 600;
+}
+
 .home-fridge {
   position: absolute;
   right: 24px;

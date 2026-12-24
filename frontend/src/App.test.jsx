@@ -13,6 +13,7 @@ const open = (path) =>
 test.each([
   ['/', 'Waste nothing.'],
   ['/recipes', 'Saved recipes'],
+  ['/impact', 'Nothing saved yet.'],
   ['/about', 'About LeftoverAI'],
   ['/fridge', 'What needs eating?'],
   ['/pot', 'Nothing to cook yet'],
@@ -32,6 +33,15 @@ test('the screens lead to the fridge', () => {
 test('an empty basket cannot go to the pot', () => {
   expect(open('/fridge')).toMatch(/<button[^>]*disabled=""[^>]*>Take it to the pot/);
   expect(open('/pot')).toMatch(/<a[^>]*href="\/fridge"[^>]*>Open my fridge/);
+});
+
+test('the impact starts at zero, with every badge locked', () => {
+  const html = open('/impact');
+  expect(html.match(/Locked: /g)).toHaveLength(6);
+  expect(html).toContain('Leftover rookie');
+  expect(html).toContain('estimates, not measurements');
+  expect(open('/')).not.toContain('so far');
+  expect(open('/')).toMatch(/<a[^>]*href="\/impact"[^>]*>My impact/);
 });
 
 test('the current screen is marked in the navigation', () => {
