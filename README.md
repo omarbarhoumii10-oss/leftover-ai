@@ -99,6 +99,8 @@ Its free tier filters by one ingredient at a time and refuses bursts of requests
 
 `POST /api/recipes/search` takes `{ "foods": [{ "kind": "tomato", "name": "Tomato", "amount": 2, "unit": "piece", "daysLeft": 0 }], "noShopping": false }` and answers with up to five `recipes`, best first. With `noShopping`, `hidden` is the number of recipes left out. An empty list means that nothing matches, a 502 that TheMealDB did not answer.
 
+The plate is a drawing of the recipe: a stir-fry, scrambled eggs, an omelette, a toast, a soup, pasta or a salad, with the food it uses and nothing else. Gemini says which one it is. For TheMealDB, it is read from the name and the steps, so it can be wrong. The 20 foods of the catalog have their own drawing, any other food is shown as plain dice.
+
 TheMealDB gives free text and no duration. The backend cuts the text into steps and reads the times written in it. A step without a time gets an estimate, shown with "about".
 
 ### Recipes from Gemini
@@ -217,6 +219,7 @@ One branch and one pull request per step.
 - [x] `feat/mealdb-recipes`: real recipes ranked by use-by date, "Smells like" preview, Dish screen with steps and waste saved
 - [x] `feat/gemini-recipes`: detailed AI recipe for the exact pot, with TheMealDB as a fallback
 - [x] `feat/zero-shopping`: zero shopping switch, with a check on quantities and AI recipes
+- [x] `feat/dish-art`: a drawing for the 20 foods and seven kinds of dishes
 - [ ] `feat/dish`: animated reveal, replay, saved recipes
 - [ ] `feat/cooking-mode`: step-by-step mode with timers
 - [x] `feat/impact`: food, money and CO2 totals, levels and badges
