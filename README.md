@@ -37,10 +37,29 @@ So a recipe that saves today's tomatoes always comes before one that uses three 
 
 ### 2. See your impact, earn badges
 
-A running total of food saved (g), money saved (€) and CO2 avoided, with levels and badges such as "Anti-waste chef" or "7 days without waste". It is stored in the browser with `localStorage`: no account, but clearing the browser data resets it.
+The My impact page shows a running total of food saved (g), money saved (€) and CO2 avoided, with a level and badges. It is stored in the browser with `localStorage`: no account, but clearing the browser data resets it.
 
-- The impact counts once per cooked dish, when the player finishes it. Replaying the animation adds nothing.
-- "7 days without waste" means 7 days in a row with no ingredient past its date in the fridge.
+The impact counts when the player presses "I cooked it!" at the end of a recipe, not when a recipe is opened. The food used then leaves the fridge, so the same tomato can never count twice. "Undo" gives the food back and takes the impact back, until the fridge or the basket changes.
+
+| Level | Food saved |
+|-------|------------|
+| Leftover rookie | 0 g |
+| Fridge scout | 500 g |
+| Waste fighter | 2 kg |
+| Anti-waste chef | 5 kg |
+| Fridge master | 10 kg |
+
+| Badge | Earned when |
+|-------|-------------|
+| First dish | one dish is cooked |
+| Last-minute hero | a food is cooked on its last day |
+| 1 kg saved, 5 kg saved | the total reaches it |
+| Zero shopping x10 | 10 dishes that need no shopping are cooked with the switch on |
+| 7 days without waste | no food goes past its date in the fridge for 7 full days in a row |
+
+- The sample food of a new fridge is not real: cooking it adds nothing.
+- The days when the game is closed count for the 7 days, as the dates are enough to check them. Days with an empty fridge, or only sample food, are skipped. Throwing away food past its date starts the row again.
+- A badge stays once earned, unless "Undo" takes back the dish that earned it.
 
 ### 3. Zero shopping mode
 
@@ -59,7 +78,7 @@ Few recipes of TheMealDB pass: none out of 790 with the ten sample foods. Gemini
 1. **Home**: open the fridge.
 2. **Fridge**: pick ingredients. Each one shows its quantity and how soon it must be eaten, the urgent ones first.
 3. **Pot**: drag them into the pot and watch the "Smells like" preview change. Switch on zero shopping if you like, then press "Cook it!".
-4. **Dish**: the recipe is revealed with its steps and the food saved. Cook it step by step to grow your impact, save it, or replay the reveal.
+4. **Dish**: the recipe is revealed with its steps and the food saved. Press "I cooked it!" to grow your impact, or try another recipe.
 
 ## Architecture
 
@@ -111,7 +130,7 @@ The backend keeps the recipe of a pot for a day to save the quota. Only the food
 waste saved = sum of (quantity used × average weight of one unit)
 ```
 
-Only ingredients that the final recipe uses are counted, up to what the recipe asks for: one egg out of two saves 60 g. When a measure cannot be compared ("2 cups", "1 tin"), all of that food counts. An ingredient that was in the pot but is not in the recipe saves nothing.
+Only ingredients that the final recipe uses are counted, up to what the recipe asks for: one egg out of two saves 60 g. When a measure cannot be compared ("2 cups", "1 tin"), that food does not count and stays in the fridge. An ingredient that was in the pot but is not in the recipe saves nothing.
 
 | Ingredient  | Unit       | Average weight |
 |-------------|------------|----------------|
@@ -136,11 +155,14 @@ These are rounded estimates, not measurements.
 ### Money and CO2
 
 ```
-money saved = sum of (weight used × average price per kg)
-CO2 avoided = sum of (weight used × average footprint per kg)
+money saved = food saved × €3 per kg
+CO2 avoided = food saved × 2.5 kg per kg
 ```
 
-Both use one value per ingredient, because a kilo of cheese costs and emits far more than a kilo of carrots. The values and their sources will be added here with `feat/impact`.
+One average for all foods: cheese is worth more, carrots less. Both values are at the top of `frontend/src/lib/impact.js`. Results are rounded down and always shown with "~". They assume that the food would have been thrown away.
+
+- **CO2**: the FAO estimates 3.3 Gt of CO2 equivalent for 1.3 Gt of edible food wasted in the world, so about 2.5 kg per kg ([FAO, 2013](https://fao.org/4/i3347e/i3347e.pdf)). The 3.3 Gt also cover parts that are not edible: counted on all 1.6 Gt, it would be about 2.1.
+- **Money**: a round figure for shop prices. For comparison, ADEME values the food lost in France at €16 billion for 10 million tonnes, so €1.6 per kg over the whole chain, farms included ([French statistics office for the environment](https://www.statistiques.developpement-durable.gouv.fr/edition-numerique/economie-circulaire/9-gaspillage-alimentaire)).
 
 ## Getting started
 
@@ -175,7 +197,7 @@ frontend/      React app (Vite)
   src/art/         Vector illustrations: pot, ingredients, fridge, basket, dish
   src/components/  Shared buttons, cards, logo and badge
   src/pages/       One file per screen
-  src/state/       The kitchen, saved in the browser, and the recipe search
+  src/state/       The kitchen and the impact, saved in the browser, and the recipe search
   src/lib/         Logic without UI
 backend/       Express API
   src/recipes/     TheMealDB and Gemini clients, ranking, steps and times
@@ -197,5 +219,5 @@ One branch and one pull request per step.
 - [x] `feat/zero-shopping`: zero shopping switch, with a check on quantities and AI recipes
 - [ ] `feat/dish`: animated reveal, replay, saved recipes
 - [ ] `feat/cooking-mode`: step-by-step mode with timers
-- [ ] `feat/impact`: food, money and CO2 totals, levels and badges
+- [x] `feat/impact`: food, money and CO2 totals, levels and badges
 - [ ] `ci/github-actions`: tests and build on every pull request
