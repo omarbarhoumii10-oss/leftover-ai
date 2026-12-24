@@ -18,14 +18,19 @@ const toNumber = (text) =>
       return sum + (bottom ? top / bottom : top);
     }, 0);
 
+// "1 bowl" of a food kept in bowls, as AI recipes say it.
+const isUnitOf = (word, { unit }) => word.toLowerCase().replace(/s$/, '') === unit;
+
 // Grams of a food that a recipe asks for. Null when the measure does not tell.
 export function neededGrams(measure, food) {
-  // Recipes weigh rice raw, the fridge holds it cooked.
-  const match = food.kind === 'rice' ? null : measure.trim().match(AMOUNT);
+  const match = measure.trim().match(AMOUNT);
   if (!match) return null;
   const [, times = 1, low, high, word] = match;
   const amount = Number(times) * toNumber(high ?? low);
   if (!(amount > 0)) return null;
+  if (isUnitOf(word, food)) return amount * unitGrams(food);
+  // Recipes weigh rice raw, the fridge holds it cooked.
+  if (food.kind === 'rice') return null;
   const weight = WEIGHTS[word.toLowerCase()];
   if (weight) return amount * weight;
   return food.unit === 'piece' && !NOT_A_COUNT.test(word) ? amount * unitGrams(food) : null;

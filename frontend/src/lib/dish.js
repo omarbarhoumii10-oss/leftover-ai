@@ -20,8 +20,10 @@ const mentions = (text, kind) => (WORDS[kind] ?? wordOf(kind)).test(text);
 // What is on the plate after each step: a food joins it when a step names it, and all are there at the end.
 export function plateSteps(steps, kinds) {
   const plate = new Set();
-  return steps.map(({ text }, i) => {
-    for (const kind of kinds) if (i === steps.length - 1 || mentions(text, kind)) plate.add(kind);
+  return steps.map(({ text, uses }, i) => {
+    // AI recipes say what each step uses. The others are read.
+    const joins = (kind) => (uses ? uses.includes(kind) : mentions(text, kind));
+    for (const kind of kinds) if (i === steps.length - 1 || joins(kind)) plate.add(kind);
     return [...plate];
   });
 }
