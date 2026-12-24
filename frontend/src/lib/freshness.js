@@ -8,3 +8,8 @@ export function freshness(daysLeft) {
   if (daysLeft < 60) return { label: `${Math.floor(daysLeft / 7)} weeks`, level: 'fine' };
   return { label: 'Months', level: 'fine' };
 }
+
+export const isExpired = (daysLeft) => daysLeft < 0;
+
+// Urgent food must be eaten today or tomorrow.
+export const isUrgent = (daysLeft) => daysLeft === 0 || daysLeft === 1;

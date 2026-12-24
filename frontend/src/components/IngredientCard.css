@@ -1,3 +1,8 @@
+.ingredient-card-slot {
+  position: relative;
+  height: 100%;
+}
+
 .ingredient-card {
   position: relative;
   display: flex;
@@ -5,21 +10,25 @@
   align-items: center;
   gap: 4px;
   width: 100%;
-  min-height: 264px;
-  padding: 26px 12px 20px;
+  height: 100%;
+  padding: 26px 10px 20px;
   border: 0;
   border-radius: var(--radius-card);
   background: var(--white);
   box-shadow: 0 8px 18px -8px rgb(40 90 82 / 0.3);
+}
+
+button.ingredient-card {
   cursor: pointer;
   transition: transform 160ms ease-out;
 }
 
-.ingredient-card:hover {
+button.ingredient-card:hover {
   transform: translateY(-4px);
 }
 
-.ingredient-card[aria-pressed='true'] {
+.ingredient-card[aria-pressed='true'],
+.ingredient-card[aria-pressed='true']:hover {
   box-shadow: 0 0 0 4px var(--leaf), 0 16px 24px -10px rgb(27 95 45 / 0.45);
   transform: translateY(-8px);
 }
@@ -29,11 +38,39 @@
   outline-offset: 6px;
 }
 
+.ingredient-card-art {
+  position: relative;
+  display: block;
+}
+
+.ingredient-card-art svg {
+  position: relative;
+  display: block;
+}
+
+/* A warm glow behind the food that must go first. */
+.ingredient-card-today .ingredient-card-art::before,
+.ingredient-card-soon .ingredient-card-art::before {
+  position: absolute;
+  inset: -8px;
+  border-radius: 50%;
+  background: #ffe1da;
+  content: '';
+}
+
+.ingredient-card-soon .ingredient-card-art::before {
+  background: #fff0cf;
+}
+
 .ingredient-card-name {
+  max-width: 100%;
   margin-top: 8px;
+  overflow: hidden;
   font-family: var(--font-display);
   font-weight: 600;
   font-size: 1.1875rem;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 .ingredient-card-quantity {
@@ -44,6 +81,7 @@
 
 .ingredient-card-check {
   position: absolute;
+  z-index: 1;
   top: -12px;
   right: -10px;
   display: grid;
@@ -56,12 +94,65 @@
   color: var(--white);
 }
 
+.ingredient-card-remove {
+  position: absolute;
+  top: 0;
+  left: 0;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border: 0;
+  border-radius: 17px;
+  background: none;
+  color: var(--plum);
+  cursor: pointer;
+}
+
+.ingredient-card-remove:hover {
+  color: #a32512;
+}
+
+/* Out of the way for a mouse, always there for touch and keyboard. */
+@media (hover: hover) {
+  .ingredient-card-remove {
+    opacity: 0;
+  }
+
+  .ingredient-card-slot:hover .ingredient-card-remove,
+  .ingredient-card-remove:focus-visible {
+    opacity: 1;
+  }
+}
+
+.ingredient-card-expired {
+  gap: 2px;
+  padding: 14px 10px;
+  background: #ece4dc;
+  box-shadow: none;
+}
+
+.ingredient-card-expired .ingredient-card-art svg {
+  width: 72px;
+  height: 72px;
+  filter: grayscale(0.85);
+  opacity: 0.75;
+}
+
+.ingredient-card-expired .button {
+  margin-top: auto;
+}
+
 .freshness {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
   padding: 7px 10px;
   border-radius: 10px;
   font-weight: 600;
   font-size: 0.875rem;
   line-height: 1;
+  white-space: nowrap;
 }
 
 .freshness-fine {
@@ -70,13 +161,13 @@
 }
 
 .freshness-soon {
-  background: #ffebc2;
-  color: #7a4b00;
+  background: var(--yolk);
+  color: #5c3a10;
 }
 
 .freshness-today {
-  background: #ffe1da;
-  color: #a32512;
+  background: #b32c17;
+  color: var(--white);
 }
 
 .freshness-expired {
@@ -85,7 +176,7 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .ingredient-card {
+  button.ingredient-card {
     transition: none;
   }
 }
