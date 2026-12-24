@@ -1,7 +1,7 @@
 import { CheckIcon } from '../art/icons.jsx';
 import './StepTracker.css';
 
-const STEPS = ['Fridge', 'Pot', 'Dish'];
+const STEPS = ['Add ingredients', 'Cook', 'Enjoy!'];
 
 export default function StepTracker({ current }) {
   const currentIndex = STEPS.indexOf(current);

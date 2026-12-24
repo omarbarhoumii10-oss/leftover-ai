@@ -11,6 +11,8 @@
 
 .game-pot {
   --ground: var(--yolk);
+  display: flex;
+  flex-direction: column;
   --track: #f5bc48;
   --track-text: #5c3a10;
 }

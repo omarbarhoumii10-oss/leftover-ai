@@ -1,7 +1,8 @@
 import { addDays, daysBetween, isDay } from './dates.js';
 import { isExpired, isUrgent } from './freshness.js';
 
-// The kitchen holds the foods in the fridge and the ids of those in the basket.
+// The kitchen holds the foods in the fridge, the ids of those in the basket, and the ids already in the pot.
+// Whatever is in the pot is also in the basket.
 
 const SAMPLE = [
   ['tomato', 'Tomato', 2, 'piece', 0],
@@ -26,7 +27,7 @@ export function sampleKitchen(today) {
     useBy: addDays(today, days),
     sample: true,
   }));
-  return { foods, basket: [] };
+  return { foods, basket: [], pot: [] };
 }
 
 function addFood(kitchen, food) {
@@ -35,25 +36,31 @@ function addFood(kitchen, food) {
   const foods = same
     ? kitchen.foods.map((f) => (f === same ? { ...f, amount: f.amount + food.amount, sample: false } : f))
     : [...kitchen.foods, { ...food, id }];
-  return { foods, basket: kitchen.basket.includes(id) ? kitchen.basket : [...kitchen.basket, id] };
+  return { ...kitchen, foods, basket: kitchen.basket.includes(id) ? kitchen.basket : [...kitchen.basket, id] };
 }
 
 function keepFoods(kitchen, keep) {
   const foods = kitchen.foods.filter(keep);
-  return { foods, basket: kitchen.basket.filter((id) => foods.some((f) => f.id === id)) };
+  const kept = (id) => foods.some((f) => f.id === id);
+  return { foods, basket: kitchen.basket.filter(kept), pot: kitchen.pot.filter(kept) };
 }
+
+const without = (ids, id) => ids.filter((x) => x !== id);
 
 export function kitchenReducer(kitchen, action) {
   switch (action.type) {
     case 'toggle':
-      return {
-        ...kitchen,
-        basket: kitchen.basket.includes(action.id)
-          ? kitchen.basket.filter((id) => id !== action.id)
-          : [...kitchen.basket, action.id],
-      };
+      return kitchen.basket.includes(action.id)
+        ? { ...kitchen, basket: without(kitchen.basket, action.id), pot: without(kitchen.pot, action.id) }
+        : { ...kitchen, basket: [...kitchen.basket, action.id] };
     case 'pick':
       return { ...kitchen, basket: [...new Set([...kitchen.basket, ...action.ids])] };
+    case 'putInPot':
+      return kitchen.basket.includes(action.id) && !kitchen.pot.includes(action.id)
+        ? { ...kitchen, pot: [...kitchen.pot, action.id] }
+        : kitchen;
+    case 'takeOutOfPot':
+      return { ...kitchen, pot: without(kitchen.pot, action.id) };
     case 'add':
       return addFood(kitchen, action.food);
     case 'remove':
@@ -68,16 +75,18 @@ export function kitchenReducer(kitchen, action) {
 }
 
 // Sorts the fridge by use-by date. Food past its date never counts as in the basket.
-export function viewKitchen({ foods, basket }, today) {
+export function viewKitchen({ foods, basket, pot }, today) {
   const all = foods
     .map((food) => ({ ...food, daysLeft: daysBetween(today, food.useBy) }))
     .sort((a, b) => a.daysLeft - b.daysLeft);
   const good = all.filter((f) => !isExpired(f.daysLeft));
+  const pick = (ids) => ids.map((id) => good.find((f) => f.id === id)).filter(Boolean);
   return {
     urgent: good.filter((f) => isUrgent(f.daysLeft)),
     later: good.filter((f) => !isUrgent(f.daysLeft)),
     expired: all.filter((f) => isExpired(f.daysLeft)),
-    basket: basket.map((id) => good.find((f) => f.id === id)).filter(Boolean),
+    basket: pick(basket),
+    pot: pick(pot),
     hasSample: foods.some((f) => f.sample),
   };
 }
@@ -93,9 +102,11 @@ const isFood = (f) =>
 // Reads a saved kitchen. Returns null if it is missing or damaged.
 export function parseKitchen(text) {
   try {
-    const { foods, basket } = JSON.parse(text);
-    if (!foods.every(isFood) || !Array.isArray(basket)) return null;
-    return { foods, basket: basket.filter((id) => foods.some((f) => f.id === id)) };
+    // Kitchens saved before the pot existed have no `pot`.
+    const { foods, basket, pot = [] } = JSON.parse(text);
+    if (!foods.every(isFood) || !Array.isArray(basket) || !Array.isArray(pot)) return null;
+    const inBasket = basket.filter((id) => foods.some((f) => f.id === id));
+    return { foods, basket: inBasket, pot: pot.filter((id) => inBasket.includes(id)) };
   } catch {
     return null;
   }

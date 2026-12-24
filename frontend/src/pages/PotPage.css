@@ -1,0 +1,355 @@
+/* Wall, ledge and worktop. */
+.game-pot {
+  --floor: 262px;
+  background: linear-gradient(
+    to top,
+    #f5ae4c calc(var(--floor) - 16px),
+    #ffe3a0 calc(var(--floor) - 16px) var(--floor),
+    var(--yolk) var(--floor)
+  );
+}
+
+.game-pot .game-header {
+  width: 100%;
+}
+
+.game-pot main {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+}
+
+.pot-stage {
+  position: relative;
+  display: grid;
+  flex: 1;
+  grid-template: 'words scene side' 1fr 'words tray side' auto / clamp(220px, 23vw, 370px) minmax(0, 1fr) clamp(250px, 22vw, 344px);
+  gap: 0 20px;
+  width: 100%;
+  max-width: 1600px;
+  margin: 0 auto;
+  padding: 0 var(--gutter) 22px;
+}
+
+.pot-words {
+  display: flex;
+  flex-direction: column;
+  grid-area: words;
+  gap: 20px;
+  padding-top: clamp(16px, 8svh, 72px);
+}
+
+.pot-words h1 {
+  font-size: clamp(2rem, 3.5vw, 3.5rem);
+}
+
+.pot-words p {
+  color: #54343f;
+  font-size: 1.3125rem;
+}
+
+.pot-scene {
+  position: relative;
+  grid-area: scene;
+  align-self: end;
+  justify-self: center;
+  width: min(700px, 100%, (100svh - 268px) * 1.09);
+}
+
+.pot-scene > svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  overflow: visible;
+}
+
+/* A long tray takes two rows: a taller worktop and a smaller pot make room for them. */
+.game-pot:has(.tray-many) {
+  --floor: 330px;
+}
+
+.pot-stage:has(.tray-many) .pot-scene {
+  width: min(700px, 100%, (100svh - 356px) * 1.09);
+}
+
+/* Generous on purpose: food can be let go anywhere on or just above the pot. */
+.pot-scene-zone {
+  position: absolute;
+  inset: 12% 4% 6%;
+}
+
+.pot-trail {
+  position: absolute;
+  z-index: 2;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  pointer-events: none;
+}
+
+.pot-trail path {
+  fill: none;
+  stroke: #a8671a;
+  stroke-width: 6;
+  stroke-linecap: round;
+  stroke-dasharray: 2 18;
+}
+
+.tray {
+  --slot: 112px;
+  display: flex;
+  flex-wrap: wrap;
+  grid-area: tray;
+  justify-content: center;
+  gap: 10px 26px;
+  margin: 0;
+  padding: 8px 0 0;
+  list-style: none;
+}
+
+.tray-many {
+  --slot: 88px;
+  column-gap: 16px;
+}
+
+.tray-item {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  width: var(--slot);
+}
+
+.tray-item-held {
+  position: relative;
+  z-index: 3;
+}
+
+.tray-slot {
+  width: 100%;
+  height: calc(var(--slot) * 0.93);
+  border-radius: 26px;
+  box-shadow: inset 0 0 0 4px transparent;
+}
+
+.tray-item-held .tray-slot {
+  outline: 4px dashed #a8671a;
+  outline-offset: -4px;
+}
+
+.tray-card {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 100%;
+  height: 100%;
+  padding: 0;
+  border: 0;
+  border-radius: 26px;
+  background: var(--white);
+  cursor: grab;
+}
+
+.tray-card svg {
+  max-width: 82%;
+}
+
+.tray-card[aria-pressed='true'] {
+  cursor: pointer;
+}
+
+.tray-card:disabled {
+  cursor: default;
+}
+
+/* While it is held, only the food itself follows the pointer. */
+.tray-item-held .tray-card {
+  background: none;
+  cursor: grabbing;
+  filter: drop-shadow(0 14px 8px rgb(122 60 10 / 0.35));
+}
+
+.tray-check {
+  position: absolute;
+  top: -8px;
+  right: -8px;
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  background: var(--leaf);
+  color: var(--white);
+}
+
+.tray-name {
+  width: calc(100% + 14px);
+  font-weight: 600;
+  line-height: 1.25;
+  text-align: center;
+  overflow-wrap: break-word;
+}
+
+.pot-side {
+  display: flex;
+  flex-direction: column;
+  grid-area: side;
+  justify-content: space-between;
+  gap: 24px;
+  padding: clamp(16px, 8svh, 72px) 0 52px;
+}
+
+.pot-cook {
+  width: 100%;
+  padding: 0 12px;
+  font-size: clamp(1.75rem, 2.6vw, 2.625rem);
+}
+
+.smells-like {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  padding: 24px;
+  border-radius: 32px;
+  background: var(--cream);
+  box-shadow: 0 20px 32px -16px rgb(122 60 10 / 0.4);
+}
+
+.smells-like p {
+  color: var(--plum);
+}
+
+.smells-like h2 {
+  overflow-wrap: anywhere;
+  font-size: 1.3125rem;
+  line-height: 1.25;
+  letter-spacing: -0.01em;
+}
+
+.smells-like-dish {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+
+.smells-like-dish svg {
+  flex-shrink: 0;
+}
+
+.smells-like-progress {
+  display: flex;
+  gap: 6px;
+}
+
+.smells-like-progress span {
+  flex: 1;
+  height: 14px;
+  border-radius: 7px;
+  background: var(--oat);
+  transition: background-color 200ms;
+}
+
+.smells-like-progress .done {
+  background: var(--leaf);
+}
+
+/* The tray needs the width under the words too. */
+@media (max-width: 1500px) {
+  .pot-stage {
+    grid-template-areas: 'words scene side' 'tray tray side';
+  }
+
+  .tray {
+    --slot: 96px;
+    column-gap: 18px;
+  }
+
+  .tray-many {
+    --slot: 80px;
+  }
+
+  .smells-like {
+    padding: 18px;
+  }
+
+  .smells-like-dish svg {
+    width: 72px;
+    height: 72px;
+  }
+}
+
+@media (max-width: 900px) {
+  .game-pot {
+    background: var(--yolk);
+  }
+
+  .pot-stage {
+    display: flex;
+    flex-direction: column;
+    gap: 0;
+    padding-bottom: 0;
+  }
+
+  .pot-words {
+    gap: 6px;
+    padding-top: 0;
+    text-align: center;
+  }
+
+  .pot-words h1 {
+    font-size: 1.75rem;
+  }
+
+  .pot-words p {
+    font-size: 1rem;
+  }
+
+  .pot-stage .pot-scene,
+  .pot-stage:has(.tray-many) .pot-scene {
+    align-self: center;
+    width: min(100%, 420px, 46svh);
+    margin-bottom: -14px;
+  }
+
+  .tray,
+  .pot-side {
+    margin: 0 calc(var(--gutter) * -1);
+    padding: 26px var(--gutter) 0;
+    background: #f5ae4c;
+  }
+
+  .tray {
+    --slot: 76px;
+    gap: 10px 14px;
+  }
+
+  .tray-many {
+    --slot: 64px;
+  }
+
+  .tray-name {
+    font-size: 0.875rem;
+  }
+
+  .tray-slot,
+  .tray-card {
+    border-radius: 20px;
+  }
+
+  .pot-side {
+    flex: 1;
+    flex-direction: column-reverse;
+    justify-content: flex-end;
+    padding-block: 18px 28px;
+  }
+
+  .pot-cook {
+    --height: 76px;
+  }
+
+  /* The pot stands in front of the worktop. */
+  .pot-scene {
+    z-index: 1;
+  }
+}
