@@ -16,7 +16,7 @@ test.each([
   ['/about', 'About LeftoverAI'],
   ['/fridge', 'What needs eating?'],
   ['/pot', 'Nothing to cook yet'],
-  ['/dish', 'Your dish'],
+  ['/dish', 'Your plate is empty'],
   ['/nope', 'Nothing on this shelf'],
 ])('%s shows "%s"', (path, heading) => {
   const html = open(path);
@@ -37,5 +37,5 @@ test('an empty basket cannot go to the pot', () => {
 test('the current screen is marked in the navigation', () => {
   expect(open('/about')).toMatch(/<a[^>]*aria-current="page"[^>]*href="\/about"/);
   expect(open('/pot')).toMatch(/<li[^>]*aria-current="step"[^>]*>Add ingredients/);
-  expect(open('/dish')).toMatch(/<li[^>]*aria-current="step"[^>]*>Enjoy!/);
+  expect(open('/dish')).toMatch(/<li[^>]*aria-current="step"[^>]*>Cook/);
 });

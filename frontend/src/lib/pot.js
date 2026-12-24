@@ -15,11 +15,3 @@ export function potMessage(inPot, waiting) {
   }
   return { title: 'Keep them coming', text: `${soFar} ${inWords(waiting.length)} to go.` };
 }
-
-// Stand-in until feat/mealdb-recipes finds real recipes. Names the two foods to eat first.
-export function guessDish(foods) {
-  const [first, second] = [...foods].sort((a, b) => a.daysLeft - b.daysLeft).map((f) => f.name.toLowerCase());
-  if (!first) return null;
-  const name = second && second !== first ? `${first} and ${second} surprise` : `${first} surprise`;
-  return name[0].toUpperCase() + name.slice(1);
-}

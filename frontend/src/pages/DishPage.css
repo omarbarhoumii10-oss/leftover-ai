@@ -1,0 +1,277 @@
+.dish {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 616px);
+  align-items: start;
+  gap: 32px 56px;
+  max-width: 1600px;
+  margin: 0 auto;
+  padding: 16px var(--gutter) 64px;
+}
+
+.dish-show {
+  display: flex;
+  flex-direction: column;
+  gap: 28px;
+  min-width: 0;
+}
+
+.dish h1 {
+  font-size: clamp(2.25rem, 3.75vw, 3.75rem);
+  overflow-wrap: break-word;
+  text-wrap: balance;
+}
+
+.dish .dish-long-name {
+  font-size: clamp(1.875rem, 2.75vw, 2.75rem);
+}
+
+.dish-scene {
+  position: relative;
+  align-self: center;
+  width: min(100%, 780px);
+  container-type: inline-size;
+}
+
+.dish-scene > svg {
+  display: block;
+  width: 62%;
+  height: auto;
+  margin: 0 auto;
+  filter: drop-shadow(0 26px 22px rgb(8 45 18 / 0.45));
+}
+
+.dish-scene > .confetti {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  filter: none;
+}
+
+.dish-badge {
+  position: absolute;
+  top: 0;
+  right: 11%;
+  transform: rotate(9deg);
+}
+
+.dish-saved {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px 28px;
+}
+
+.dish-saved p {
+  max-width: 15em;
+  font-family: var(--font-display);
+  font-weight: 600;
+  font-size: 1.5625rem;
+  line-height: 1.32;
+}
+
+.dish-saved ul {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 0;
+  padding: 14px 18px;
+  border-radius: 28px;
+  background: var(--cream);
+  list-style: none;
+}
+
+.dish-saved svg {
+  display: block;
+}
+
+.dish-left {
+  font-size: 1.125rem;
+}
+
+.dish-others h2 {
+  margin-bottom: 14px;
+  font-weight: 600;
+  font-size: 1.25rem;
+  letter-spacing: -0.01em;
+}
+
+.dish-others ul {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.dish-others .button {
+  padding-block: 10px;
+  line-height: 1.25;
+}
+
+.game-dish :focus-visible {
+  outline-color: var(--yolk);
+}
+
+.recipe {
+  padding: 32px;
+  border-radius: var(--radius-panel);
+  background: var(--cream);
+  box-shadow: 0 24px 40px -18px rgb(8 45 18 / 0.5);
+  color: var(--aubergine);
+}
+
+.recipe :focus-visible {
+  outline-color: var(--aubergine);
+}
+
+.recipe h2 {
+  font-size: 1.875rem;
+}
+
+.recipe-ingredients {
+  display: grid;
+  gap: 10px;
+  margin: 18px 0 20px;
+}
+
+.recipe-ingredients div {
+  display: grid;
+  grid-template-columns: 130px minmax(0, 1fr);
+  gap: 4px 16px;
+}
+
+.recipe-ingredients dt {
+  font-weight: 600;
+}
+
+.recipe-ingredients dd {
+  margin: 0;
+  color: var(--plum);
+}
+
+.recipe-steps {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.recipe-steps li {
+  display: flex;
+  align-items: center;
+  gap: 20px;
+  min-height: 98px;
+  padding: 10px 0;
+}
+
+.recipe-steps li {
+  border-top: 2px solid #f3e3c6;
+}
+
+.recipe-steps svg {
+  flex-shrink: 0;
+}
+
+.recipe-steps p {
+  flex: 1;
+  min-width: 0;
+  font-weight: 500;
+  font-size: 1.0625rem;
+  overflow-wrap: break-word;
+}
+
+.recipe-steps span {
+  color: var(--leaf-dark);
+  font-family: var(--font-display);
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.recipe-end {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 20px 24px;
+  padding-top: 24px;
+}
+
+.recipe-end a:not(.button) {
+  color: var(--leaf-dark);
+  font-weight: 600;
+}
+
+@media (max-width: 1360px) {
+  .dish {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    column-gap: 40px;
+  }
+
+  .dish-scene > svg {
+    width: 74%;
+  }
+
+  .dish-badge {
+    right: 0;
+    scale: 0.8;
+  }
+
+  .dish-saved {
+    flex-direction: column;
+    align-items: start;
+  }
+}
+
+@media (max-width: 900px) {
+  /* The recipe comes before the other ideas. */
+  .dish {
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    padding-top: 0;
+  }
+
+  .dish-show {
+    display: contents;
+  }
+
+  .dish-others {
+    order: 1;
+  }
+
+  .dish-saved p {
+    font-size: 1.25rem;
+  }
+
+  .dish-badge {
+    top: -16px;
+    right: -10px;
+    scale: 0.7;
+  }
+}
+
+@media (max-width: 560px) {
+  .recipe {
+    margin: 0 -8px;
+    padding: 24px 18px;
+  }
+
+  .recipe-ingredients div {
+    grid-template-columns: 1fr;
+  }
+
+  .recipe-steps li {
+    flex-wrap: wrap;
+    gap: 6px 14px;
+  }
+
+  .recipe-steps svg {
+    width: 60px;
+    height: 60px;
+  }
+
+  .recipe-steps span {
+    width: 100%;
+    padding-left: 74px;
+  }
+}

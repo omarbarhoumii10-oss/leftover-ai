@@ -1,4 +1,10 @@
+import { existsSync } from 'node:fs';
+import { fileURLToPath } from 'node:url';
 import { createApp } from './app.js';
+
+// Read here so that the key is found however the server is started, from any folder.
+const envFile = fileURLToPath(new URL('../.env', import.meta.url));
+if (existsSync(envFile)) process.loadEnvFile(envFile);
 
 const port = Number(process.env.PORT) || 3001;
 const geminiApiKey = process.env.GEMINI_API_KEY?.trim();

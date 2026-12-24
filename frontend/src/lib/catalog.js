@@ -1,26 +1,27 @@
 // Foods the app knows. `days` is only the use-by date suggested when adding one: the player can change it.
+// `grams` is the average weight of one unit, used to estimate the food saved.
 // The first ten have a drawing, the others are shown as a leftover box.
 export const CATALOG = [
-  { kind: 'tomato', one: 'Tomato', many: 'Tomatoes', unit: 'piece', days: 4 },
-  { kind: 'eggs', one: 'Egg', many: 'Eggs', unit: 'piece', days: 14 },
-  { kind: 'cheese', one: 'Cheese', unit: 'block', days: 7 },
-  { kind: 'rice', one: 'Cooked rice', unit: 'bowl', days: 1, aliases: ['rice'] },
-  { kind: 'onion', one: 'Onion', many: 'Onions', unit: 'piece', days: 14, aliases: ['red onion', 'red onions'] },
-  { kind: 'chicken', one: 'Chicken', unit: 'drumstick', days: 1, aliases: ['chicken drumstick', 'chicken drumsticks'] },
-  { kind: 'pasta', one: 'Pasta', unit: 'bag', days: 180 },
-  { kind: 'spinach', one: 'Spinach', unit: 'handful', days: 2 },
-  { kind: 'carrot', one: 'Carrot', many: 'Carrots', unit: 'piece', days: 10 },
-  { kind: 'mushroom', one: 'Mushroom', many: 'Mushrooms', unit: 'piece', days: 3 },
-  { kind: 'apple', one: 'Apple', many: 'Apples', unit: 'piece', days: 14 },
-  { kind: 'bell-pepper', one: 'Bell pepper', many: 'Bell peppers', unit: 'piece', days: 6, aliases: ['pepper', 'peppers'] },
-  { kind: 'bread', one: 'Bread', unit: 'slice', days: 3 },
-  { kind: 'broccoli', one: 'Broccoli', unit: 'piece', days: 4 },
-  { kind: 'courgette', one: 'Courgette', many: 'Courgettes', unit: 'piece', days: 6, aliases: ['zucchini', 'zucchinis'] },
-  { kind: 'ham', one: 'Ham', unit: 'slice', days: 3 },
-  { kind: 'lemon', one: 'Lemon', many: 'Lemons', unit: 'piece', days: 7 },
-  { kind: 'milk', one: 'Milk', unit: 'carton', days: 4 },
-  { kind: 'potato', one: 'Potato', many: 'Potatoes', unit: 'piece', days: 21 },
-  { kind: 'yoghurt', one: 'Yoghurt', many: 'Yoghurts', unit: 'pot', days: 7, aliases: ['yogurt', 'yogurts'] },
+  { kind: 'tomato', one: 'Tomato', many: 'Tomatoes', unit: 'piece', grams: 120, days: 4 },
+  { kind: 'eggs', one: 'Egg', many: 'Eggs', unit: 'piece', grams: 60, days: 14 },
+  { kind: 'cheese', one: 'Cheese', unit: 'block', grams: 200, days: 7 },
+  { kind: 'rice', one: 'Cooked rice', unit: 'bowl', grams: 250, days: 1, aliases: ['rice'] },
+  { kind: 'onion', one: 'Onion', many: 'Onions', unit: 'piece', grams: 110, days: 14, aliases: ['red onion', 'red onions'] },
+  { kind: 'chicken', one: 'Chicken', unit: 'drumstick', grams: 110, days: 1, aliases: ['chicken drumstick', 'chicken drumsticks'] },
+  { kind: 'pasta', one: 'Pasta', unit: 'bag', grams: 500, days: 180 },
+  { kind: 'spinach', one: 'Spinach', unit: 'handful', grams: 60, days: 2 },
+  { kind: 'carrot', one: 'Carrot', many: 'Carrots', unit: 'piece', grams: 70, days: 10 },
+  { kind: 'mushroom', one: 'Mushroom', many: 'Mushrooms', unit: 'piece', grams: 18, days: 3 },
+  { kind: 'apple', one: 'Apple', many: 'Apples', unit: 'piece', grams: 150, days: 14 },
+  { kind: 'bell-pepper', one: 'Bell pepper', many: 'Bell peppers', unit: 'piece', grams: 150, days: 6, aliases: ['pepper', 'peppers'] },
+  { kind: 'bread', one: 'Bread', unit: 'slice', grams: 40, days: 3 },
+  { kind: 'broccoli', one: 'Broccoli', unit: 'piece', grams: 300, days: 4 },
+  { kind: 'courgette', one: 'Courgette', many: 'Courgettes', unit: 'piece', grams: 200, days: 6, aliases: ['zucchini', 'zucchinis'] },
+  { kind: 'ham', one: 'Ham', unit: 'slice', grams: 30, days: 3 },
+  { kind: 'lemon', one: 'Lemon', many: 'Lemons', unit: 'piece', grams: 100, days: 7 },
+  { kind: 'milk', one: 'Milk', unit: 'carton', grams: 1000, days: 4 },
+  { kind: 'potato', one: 'Potato', many: 'Potatoes', unit: 'piece', grams: 150, days: 21 },
+  { kind: 'yoghurt', one: 'Yoghurt', many: 'Yoghurts', unit: 'pot', grams: 125, days: 7, aliases: ['yogurt', 'yogurts'] },
 ];
 
 const byName = new Map(
@@ -74,6 +75,12 @@ export function parseFood(input) {
     unit: unit ?? 'piece',
     days: 3,
   };
+}
+
+// Average weight of one unit. Anything unknown counts as a 100 g portion.
+export function unitGrams({ kind, unit }) {
+  const known = byKind.get(kind);
+  return known?.unit === unit ? known.grams : 100;
 }
 
 // "Tomatoes" for several, "Tomato" for one.
