@@ -29,7 +29,7 @@ export default function Cooked({ last, total, onUndo }) {
     <div className="dish">
       <div className="dish-show">
         <h1 className={recipe.name.length > 28 ? 'dish-long-name' : undefined}>{recipe.name}</h1>
-        <DishScene name={recipe.name} uses={recipe.uses} grams={grams} />
+        <DishScene recipe={recipe} grams={grams} />
       </div>
       <section className="recipe cooked" aria-labelledby="cooked-title">
         <h2 id="cooked-title" ref={heading} tabIndex={-1}>

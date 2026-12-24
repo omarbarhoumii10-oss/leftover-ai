@@ -89,7 +89,7 @@ function Reveal({ recipe, others, pot, ai, hidden, onCook }) {
       <div className="dish-show">
         <h1 className={recipe.name.length > 28 ? 'dish-long-name' : undefined}>{recipe.name}</h1>
         {recipe !== ai.recipe && <AiNews ai={ai} />}
-        <DishScene name={recipe.name} uses={recipe.uses} grams={wasteSaved(recipe, pot)} />
+        <DishScene recipe={recipe} grams={wasteSaved(recipe, pot)} />
         <div className="dish-saved">
           <p>You’re saving these ingredients from the bin!</p>
           <ul>

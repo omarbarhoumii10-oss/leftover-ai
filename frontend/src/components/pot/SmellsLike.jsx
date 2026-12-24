@@ -2,6 +2,7 @@ import Dish from '../../art/Dish.jsx';
 import { foodName } from '../../../../shared/catalog.js';
 import { isUrgent } from '../../lib/freshness.js';
 import { listNames } from '../../lib/dish.js';
+import { dishLook } from '../../lib/dish.js';
 import { aiReason } from '../../lib/recipes.js';
 import Button from '../Button.jsx';
 import NoShoppingSwitch from '../NoShoppingSwitch.jsx';
@@ -26,7 +27,7 @@ export default function SmellsLike({ pot, total, status, error, recipes, hidden,
   return (
     <section className="smells-like" aria-label="Recipe preview" aria-live="polite">
       <div className="smells-like-dish">
-        <Dish ingredients={best ? best.uses : pot.map((f) => f.kind)} size={92} />
+        <Dish ingredients={best ? best.uses : pot.map((f) => f.kind)} {...(best && dishLook(best))} size={92} />
         <div>
           <p>Smells like</p>
           <h2>{name}</h2>

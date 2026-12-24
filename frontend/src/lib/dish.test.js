@@ -1,5 +1,5 @@
 import { expect, test } from 'vitest';
-import { duration, listNames, plateSteps } from './dish.js';
+import { dishLook, duration, listNames, plateSteps } from './dish.js';
 
 test('durations', () => {
   expect([1, 25, 60, 90, 125].map((m) => duration(m))).toEqual(['1 minute', '25 minutes', '1 hour', '1 h 30', '2 h 05']);
@@ -25,3 +25,32 @@ test('names in a sentence', () => {
   expect(listNames(['Tomatoes'])).toBe('tomatoes');
   expect(listNames(['Tomatoes', 'Cooked rice', 'Egg'])).toBe('tomatoes, cooked rice and egg');
 });
+
+const recipe = (name, text = '', more) => ({ name, uses: ['eggs'], steps: [{ text }], ...more });
+
+test.each([
+  ['Bread omelette', 'omelette'],
+  ['Tomato Spinach Scramble', 'scramble'],
+  ['Ham and tomato toast', 'toast'],
+  ['Tuna pasta salad', 'salad'],
+  ['Leek & Potato Soup', 'soup'],
+  ['Shakshouka', 'skillet'],
+  ['Phoenix rice', 'skillet'],
+])('"%s" looks like: %s', (name, look) => expect(dishLook(recipe(name)).look).toBe(look));
+
+test('pasta is seen from the food, and the word of Gemini comes first', () => {
+  expect(dishLook(recipe('Bolognese', '', { uses: ['pasta'] })).look).toBe('pasta');
+  expect(dishLook(recipe('Tomato toast', '', { look: 'skillet', eggs: 'boiled' }))).toEqual({ look: 'skillet', eggs: 'boiled' });
+  const scramble = recipe('Tomato Scramble', '', { look: 'skillet', eggs: 'scrambled' });
+  expect(dishLook(scramble).look).toBe('scramble');
+  // An egg style that says nothing is read from the steps.
+  expect(dishLook(recipe('Rice', 'Scramble them.', { look: 'skillet', eggs: 'none' })).eggs).toBe('scrambled');
+});
+
+test.each([
+  ['Crack the eggs into the pan.', 'fried'],
+  ['Beat the eggs with salt.', 'scrambled'],
+  ['Boil the eggs for 8 minutes.', 'boiled'],
+  ['Add the hard-boiled eggs.', 'boiled'],
+  ['Boil the rice. Fry the eggs.', 'fried'],
+])('"%s" gives eggs that are %s', (text, eggs) => expect(dishLook(recipe('Rice', text)).eggs).toBe(eggs));
