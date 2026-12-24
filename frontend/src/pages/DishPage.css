@@ -324,3 +324,47 @@
     padding-left: 74px;
   }
 }
+
+.cooked {
+  display: grid;
+  gap: 18px;
+}
+
+.cooked h2:focus {
+  outline: none;
+}
+
+.cooked-level {
+  padding: 16px 20px;
+  border-radius: var(--radius-control);
+  background: var(--yolk);
+  font-size: 1.125rem;
+}
+
+.cooked-badges {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 16px 28px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.cooked-badges li {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  font-family: var(--font-display);
+}
+
+.cooked-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 16px;
+  padding-top: 6px;
+}
+
+.cooked-note {
+  color: var(--plum);
+}

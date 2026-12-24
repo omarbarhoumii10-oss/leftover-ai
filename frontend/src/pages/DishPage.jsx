@@ -1,6 +1,7 @@
 import { useSearchParams } from 'react-router';
 import Ingredient from '../art/Ingredient.jsx';
 import Button from '../components/Button.jsx';
+import Cooked from '../components/dish/Cooked.jsx';
 import DishScene from '../components/dish/DishScene.jsx';
 import NoDish from '../components/dish/NoDish.jsx';
 import RecipePanel from '../components/dish/RecipePanel.jsx';
@@ -17,7 +18,7 @@ import { useAiRecipe, useRecipes } from '../state/useRecipes.js';
 import './DishPage.css';
 
 export default function DishPage() {
-  const { pot, noShopping } = useKitchen();
+  const { pot, noShopping, impact, last, dispatch } = useKitchen();
   const ai = useAiRecipe(pot);
   const book = useRecipes(pot, noShopping);
   const [best] = book.recipes;
@@ -28,12 +29,28 @@ export default function DishPage() {
   const [params] = useSearchParams();
   const chosen = all.find((r) => r.id === params.get('recipe'));
   const recipe = chosen ?? ai.recipe ?? (ai.status === 'error' ? best : undefined);
-  usePage(recipe?.name ?? 'Dish');
+  const cooked = pot.length === 0 ? last : null;
+  usePage((cooked?.recipe ?? recipe)?.name ?? 'Dish');
+
+  if (cooked) {
+    return (
+      <GameScreen screen="dish" step="Enjoy!">
+        <Cooked last={cooked} total={impact.grams} onUndo={() => dispatch({ type: 'undoCook' })} />
+      </GameScreen>
+    );
+  }
 
   return (
     <GameScreen screen="dish" step={recipe ? 'Enjoy!' : 'Cook'}>
       {recipe ? (
-        <Reveal recipe={recipe} others={all.filter((r) => r !== recipe)} pot={pot} ai={ai} hidden={book.hidden} />
+        <Reveal
+          recipe={recipe}
+          others={all.filter((r) => r !== recipe)}
+          pot={pot}
+          ai={ai}
+          hidden={book.hidden}
+          onCook={() => dispatch({ type: 'cook', recipe, noShopping })}
+        />
       ) : (
         <NoDish pot={pot} ai={ai} book={book} bestId={best?.id} />
       )}
@@ -63,7 +80,7 @@ function AiNews({ ai }) {
   );
 }
 
-function Reveal({ recipe, others, pot, ai, hidden }) {
+function Reveal({ recipe, others, pot, ai, hidden, onCook }) {
   const saved = pot.filter((f) => recipe.uses.includes(f.kind));
   const left = pot.filter((f) => !recipe.uses.includes(f.kind));
   const cannotWait = left.filter((f) => isUrgent(f.daysLeft));
@@ -83,6 +100,9 @@ function Reveal({ recipe, others, pot, ai, hidden }) {
             ))}
           </ul>
         </div>
+        {saved.some((f) => f.sample) && (
+          <p className="dish-left">Sample food does not count in your impact: only the food you add does.</p>
+        )}
         {left.length > 0 && (
           <p className="dish-left">
             Not in this recipe: {listNames(left.map(foodName))}.
@@ -110,7 +130,7 @@ function Reveal({ recipe, others, pot, ai, hidden }) {
           )}
         </nav>
       </div>
-      <RecipePanel recipe={recipe} />
+      <RecipePanel recipe={recipe} onCook={onCook} />
     </div>
   );
 }

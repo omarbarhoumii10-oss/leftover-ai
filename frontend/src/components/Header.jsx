@@ -1,11 +1,13 @@
-import { NavLink } from 'react-router';
+import { Link, NavLink } from 'react-router';
 import { LeafIcon } from '../art/icons.jsx';
+import { weight } from '../lib/format.js';
+import { co2GramsSaved } from '../lib/impact.js';
+import { useKitchen } from '../state/KitchenProvider.jsx';
 import Logo from './Logo.jsx';
 import './Header.css';
 
 export default function Header() {
-  // Stays at 0 until feat/impact counts cooked dishes.
-  const co2Kg = 0;
+  const { impact } = useKitchen();
   return (
     <header className="header">
       <Logo />
@@ -14,14 +16,16 @@ export default function Header() {
           Home
         </NavLink>
         <NavLink to="/recipes">Recipes</NavLink>
+        <NavLink to="/impact">My impact</NavLink>
         <NavLink to="/about">About</NavLink>
       </nav>
-      <span className="co2-badge">
+      <Link to="/impact" className="co2-badge">
         <LeafIcon />
         <span>
-          {co2Kg} kg CO<sub>2</sub> saved
+          ~{weight(co2GramsSaved(impact.grams))} CO<sub>2</sub>
+          <span className="co2-badge-word"> avoided</span>
         </span>
-      </span>
+      </Link>
     </header>
   );
 }

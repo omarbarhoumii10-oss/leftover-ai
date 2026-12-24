@@ -32,6 +32,11 @@ p {
   margin: 0;
 }
 
+/* Keeps CO2 from pushing the lines apart. */
+sub {
+  line-height: 0;
+}
+
 button,
 input {
   font: inherit;

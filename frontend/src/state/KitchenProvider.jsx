@@ -1,6 +1,7 @@
-import { createContext, useContext, useEffect, useMemo, useReducer, useState } from 'react';
+import { createContext, useCallback, useContext, useEffect, useMemo, useReducer, useState } from 'react';
 import { toDay } from '../lib/dates.js';
-import { kitchenReducer, parseKitchen, sampleKitchen, viewKitchen } from '../lib/kitchen.js';
+import { gameReducer, parseGame, writeGame } from '../lib/game.js';
+import { viewKitchen } from '../lib/kitchen.js';
 
 const STORAGE_KEY = 'leftover-ai:kitchen';
 const NO_SHOPPING_KEY = 'leftover-ai:no-shopping';
@@ -8,16 +9,18 @@ const KitchenContext = createContext(null);
 
 // Storage can be missing or blocked: the game then works without saving.
 function load(today) {
+  let text = null;
   try {
-    return parseKitchen(localStorage.getItem(STORAGE_KEY)) ?? sampleKitchen(today);
+    text = localStorage.getItem(STORAGE_KEY);
   } catch {
-    return sampleKitchen(today);
+    // Starts with a new game.
   }
+  return parseGame(text, today);
 }
 
-function save(kitchen) {
+function save(game) {
   try {
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(kitchen));
+    localStorage.setItem(STORAGE_KEY, writeGame(game));
   } catch {
     // Nothing to do, see load().
   }
@@ -56,13 +59,33 @@ function useToday() {
 
 export function KitchenProvider({ children }) {
   const today = useToday();
-  const [kitchen, dispatch] = useReducer(kitchenReducer, today, load);
-  useEffect(() => save(kitchen), [kitchen]);
+  const [game, send] = useReducer(gameReducer, today, load);
+  const dispatch = useCallback((action) => send({ ...action, today }), [today]);
+  useEffect(() => save(game), [game]);
+  useEffect(() => dispatch({ type: 'day' }), [dispatch]);
+
+  // Follows the other tabs of the game: an old fridge here could cook the same food again.
+  useEffect(() => {
+    const follow = ({ key, newValue }) => {
+      if (key === STORAGE_KEY && newValue) dispatch({ type: 'load', text: newValue });
+    };
+    window.addEventListener('storage', follow);
+    return () => window.removeEventListener('storage', follow);
+  }, [dispatch]);
+
   const [noShopping, setNoShopping] = useState(loadNoShopping);
   useEffect(() => saveNoShopping(noShopping), [noShopping]);
   const value = useMemo(
-    () => ({ ...viewKitchen(kitchen, today), today, dispatch, noShopping, setNoShopping }),
-    [kitchen, today, noShopping],
+    () => ({
+      ...viewKitchen(game.kitchen, today),
+      impact: game.impact,
+      last: game.last,
+      today,
+      dispatch,
+      noShopping,
+      setNoShopping,
+    }),
+    [game, today, dispatch, noShopping],
   );
   return <KitchenContext value={value}>{children}</KitchenContext>;
 }

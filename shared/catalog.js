@@ -90,7 +90,9 @@ export function foodName({ kind, name, amount, unit }) {
   return unit === 'piece' && amount > 1 ? (known.many ?? known.one) : known.one;
 }
 
-export function quantityLabel({ amount, unit }) {
+export function quantityLabel({ amount: exact, unit }) {
+  // Cooking can leave a part of a unit, such as 0.92 tomato.
+  const amount = Math.max(0.1, Math.round(exact * 10) / 10);
   if (unit === 'piece') return amount === 0.5 ? 'Half left' : `${amount} left`;
   if (amount === 0.5) return `Half a ${unit}`;
   return `${amount} ${unit}${amount > 1 ? 's' : ''}`;

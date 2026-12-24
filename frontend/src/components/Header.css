@@ -64,11 +64,13 @@
   padding: 0 16px 0 12px;
   border-radius: 17px;
   background: var(--oat);
+  color: inherit;
   font-weight: 600;
+  text-decoration: none;
   white-space: nowrap;
 }
 
-@media (max-width: 760px) {
+@media (max-width: 1000px) {
   .header {
     grid-template-columns: 1fr auto;
   }
@@ -76,7 +78,18 @@
   .header-nav {
     grid-row: 2;
     grid-column: 1 / -1;
-    margin-left: -18px;
+    flex-wrap: wrap;
+    gap: 0 4px;
+    margin-left: -10px;
+  }
+
+  .header-nav a {
+    padding: 0 10px;
+  }
+
+  .header-nav a[aria-current='page']::after {
+    right: 10px;
+    left: 10px;
   }
 
   .header .logo {
@@ -85,6 +98,18 @@
   }
 
   .co2-badge {
+    padding: 0 12px 0 10px;
     font-size: 0.875rem;
+  }
+
+  .co2-badge-word {
+    display: none;
+  }
+}
+
+/* No room beside the logo: My impact is still in the menu. */
+@media (max-width: 380px) {
+  .co2-badge {
+    display: none;
   }
 }

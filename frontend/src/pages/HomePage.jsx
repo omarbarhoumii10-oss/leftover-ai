@@ -1,9 +1,12 @@
+import { Link } from 'react-router';
 import Fridge from '../art/Fridge.jsx';
 import { BinIcon, RecipeBookIcon } from '../art/icons.jsx';
 import Ingredient from '../art/Ingredient.jsx';
 import Button from '../components/Button.jsx';
 import Header from '../components/Header.jsx';
+import { weight } from '../lib/format.js';
 import { usePage } from '../lib/usePage.js';
+import { useKitchen } from '../state/KitchenProvider.jsx';
 import './HomePage.css';
 
 const FEATURES = [
@@ -14,6 +17,7 @@ const FEATURES = [
 
 export default function HomePage() {
   usePage();
+  const { impact } = useKitchen();
   return (
     <div className="home">
       <Header />
@@ -26,6 +30,11 @@ export default function HomePage() {
           <Button to="/fridge" size="large">
             Open my fridge
           </Button>
+          {impact.grams > 0 && (
+            <Link to="/impact" className="home-impact">
+              You have saved ~{weight(impact.grams)} of food so far
+            </Link>
+          )}
         </div>
         <Fridge
           className="home-fridge"

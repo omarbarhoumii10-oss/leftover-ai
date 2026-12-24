@@ -3,6 +3,7 @@ import AboutPage from './pages/AboutPage.jsx';
 import DishPage from './pages/DishPage.jsx';
 import FridgePage from './pages/FridgePage.jsx';
 import HomePage from './pages/HomePage.jsx';
+import ImpactPage from './pages/ImpactPage.jsx';
 import NotFoundPage from './pages/NotFoundPage.jsx';
 import PotPage from './pages/PotPage.jsx';
 import RecipesPage from './pages/RecipesPage.jsx';
@@ -14,6 +15,7 @@ export default function App() {
       <Routes>
         <Route path="/" element={<HomePage />} />
         <Route path="/recipes" element={<RecipesPage />} />
+        <Route path="/impact" element={<ImpactPage />} />
         <Route path="/about" element={<AboutPage />} />
         <Route path="/fridge" element={<FridgePage />} />
         <Route path="/pot" element={<PotPage />} />

@@ -1,12 +1,11 @@
 import { Svg } from '../art/Svg.jsx';
+import { weight } from '../lib/format.js';
 import './WasteBadge.css';
 
 const SCALLOPS = Array.from({ length: 16 }, (_, i) => {
   const angle = (i * Math.PI) / 8;
   return [(90 + Math.cos(angle) * 70).toFixed(1), (90 + Math.sin(angle) * 70).toFixed(1)];
 });
-
-const weight = (grams) => (grams < 1000 ? `${Math.round(grams)} g` : `${(grams / 1000).toFixed(1)} kg`);
 
 export default function WasteBadge({ grams, size = 184 }) {
   return (
