@@ -1,3 +1,4 @@
+import { AnimatePresence, motion } from 'framer-motion';
 import { useId } from 'react';
 import { Steam } from './effects.jsx';
 import { IngredientArt } from './ingredientArt.jsx';
@@ -22,7 +23,12 @@ export const POT_PLACES = PLACES.length;
 export function fillPot(ids) {
   return ids
     .slice(-PLACES.length)
-    .map((id, i) => ({ id, ...PLACES[i] }))
+    .map((id, i, shown) => ({
+      id,
+      // Two foods of the same kind still need their own key.
+      key: `${id}-${shown.slice(0, i).filter((other) => other === id).length}`,
+      ...PLACES[i],
+    }))
     .sort((a, b) => a.depth - b.depth);
 }
 
@@ -40,8 +46,27 @@ function Eyes({ mood }) {
   );
 }
 
+// Drops new food in from above and slides the rest to its new place.
+function FallingFood({ placed }) {
+  return (
+    <AnimatePresence initial={false}>
+      {placed.map(({ key, id, x, y, scale, rotate }) => (
+        <motion.g
+          key={key}
+          initial={{ x, y: y - 170 }}
+          animate={{ x, y }}
+          exit={{ y: y - 90, opacity: 0, transition: { duration: 0.18 } }}
+          transition={{ type: 'spring', stiffness: 260, damping: 17 }}
+        >
+          <IngredientArt id={id} scale={scale} rotate={rotate} />
+        </motion.g>
+      ))}
+    </AnimatePresence>
+  );
+}
+
 // The pot alone, for use inside another <svg>. `placed` items carry id, x, y, scale and rotate.
-export function PotArt({ placed = [], mood = 'smile' }) {
+export function PotArt({ placed = [], mood = 'smile', animated = false }) {
   const clip = useId();
   return (
     <>
@@ -53,9 +78,13 @@ export function PotArt({ placed = [], mood = 'smile' }) {
       <ellipse cx="280" cy="150" rx="212" ry="46" fill="#FF7A5E" />
       <ellipse cx="280" cy="150" rx="190" ry="34" fill="#7A2216" />
       <g clipPath={`url(#${clip})`}>
-        {placed.map(({ id, x, y, scale, rotate }) => (
-          <IngredientArt key={`${id}-${x}-${y}`} id={id} x={x} y={y} scale={scale} rotate={rotate} />
-        ))}
+        {animated ? (
+          <FallingFood placed={placed} />
+        ) : (
+          placed.map(({ id, x, y, scale, rotate }) => (
+            <IngredientArt key={`${id}-${x}-${y}`} id={id} x={x} y={y} scale={scale} rotate={rotate} />
+          ))
+        )}
       </g>
       <path d="M68 150 A212 46 0 0 0 492 150 L478 344 Q470 412 392 412 H168 Q90 412 82 344Z" fill="#E8482F" />
       <path d="M492 150 L478 344 Q470 412 392 412 H240 C380 404 426 330 432 182 C468 174 492 162 492 150Z" fill="#C93620" />
