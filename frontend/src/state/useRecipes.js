@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { aiSearch, bookSearch } from '../lib/recipes.js';
+import { aiSearch, bookSearch, withoutShopping } from '../lib/recipes.js';
 
 // Food often goes in the pot in quick succession: wait for a short pause before searching.
 const SETTLE = 250;
@@ -46,7 +46,8 @@ function useSearch(search, foods, noShopping) {
 // Recipes of TheMealDB for the foods in the pot, best first. `hidden` counts those that need shopping.
 export function useRecipes(foods, noShopping) {
   const { result, ...search } = useSearch(bookSearch, foods, noShopping);
-  return { ...search, recipes: result?.recipes ?? [], hidden: result?.hidden ?? 0 };
+  const recipes = result?.recipes ?? [];
+  return { ...search, recipes: noShopping ? withoutShopping(recipes) : recipes, hidden: result?.hidden ?? 0 };
 }
 
 // The recipe Gemini writes for the foods in the pot. It takes around twenty seconds.

@@ -1,5 +1,5 @@
 import { afterEach, expect, test, vi } from 'vitest';
-import { aiReason, aiSearch, bookSearch } from './recipes.js';
+import { aiReason, aiSearch, bookSearch, withoutShopping } from './recipes.js';
 
 afterEach(() => vi.unstubAllGlobals());
 
@@ -38,4 +38,21 @@ test('every failure of the AI has a sentence', async () => {
   const error = await aiSearch.find(aiSearch.keyOf([egg])).catch((e) => e);
   expect(aiReason(error.code)).toMatch(/enough/);
   expect(aiReason(undefined)).toMatch(/did not answer/);
+});
+
+test('without shopping, only a recipe marked as certain is shown', () => {
+  const recipes = [{ id: 1, noShopping: true }, { id: 2, noShopping: false }, { id: 3 }];
+  expect(withoutShopping(recipes).map((r) => r.id)).toEqual([1]);
+});
+
+test('a backend older than the page is refused, and not remembered', async () => {
+  const book = bookSearch.keyOf([rice], true);
+  for (const old of [{ recipes: [{ id: 1 }] }, { recipes: [] }, { recipes: [{ id: 1 }], hidden: 0 }]) {
+    answer(true, old);
+    await expect(bookSearch.find(book)).rejects.toMatchObject({ code: 'outdated' });
+  }
+  expect(bookSearch.known(book)).toBeUndefined();
+  answer(true, { recipe: { id: 'ai' } });
+  await expect(aiSearch.find(aiSearch.keyOf([rice]))).rejects.toMatchObject({ code: 'outdated' });
+  expect(aiReason('outdated')).toMatch(/Restart/);
 });

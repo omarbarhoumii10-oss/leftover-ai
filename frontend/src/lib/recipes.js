@@ -25,6 +25,14 @@ async function ask(path, key, signal) {
   return answer;
 }
 
+// Never shows a recipe that needs shopping as one that does not, whatever the backend answers.
+export const withoutShopping = (recipes) => recipes.filter((recipe) => recipe.noShopping === true);
+
+// A backend started before an update answers without the newer fields. Better to say so than to guess.
+function checkVersion(isCurrent) {
+  if (!isCurrent) throw new SearchError('outdated');
+}
+
 // The key of a search is the body of its request: same pot, same answer.
 const createSearch = (path, keyOf, read) => ({
   keyOf,
@@ -40,17 +48,24 @@ const createSearch = (path, keyOf, read) => ({
 export const bookSearch = createSearch(
   '/api/recipes/search',
   (foods, noShopping) => JSON.stringify({ foods: sorted(foods), noShopping }),
-  ({ recipes, hidden }) => ({ recipes, hidden }),
+  ({ recipes, hidden }) => {
+    checkVersion(Number.isInteger(hidden) && recipes.every((r) => typeof r.noShopping === 'boolean'));
+    return { recipes, hidden };
+  },
 );
 
 // One recipe written by Gemini for this very pot. It never needs shopping, so the mode changes nothing.
 export const aiSearch = createSearch(
   '/api/recipes/ai',
   (foods) => JSON.stringify({ foods: sorted(foods) }),
-  ({ recipe }) => recipe,
+  ({ recipe }) => {
+    checkVersion(recipe.noShopping === true);
+    return recipe;
+  },
 );
 
 const REASONS = {
+  outdated: 'The backend is older than this page. Restart it, then try again.',
   'ai-off': 'AI recipes are switched off.',
   'ai-key': 'Our AI cook lost the key to the kitchen.',
   'ai-quota': 'Our AI cook has written enough recipes for now.',
