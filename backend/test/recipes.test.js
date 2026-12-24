@@ -26,7 +26,7 @@ async function search(mealdb, body) {
   }
 }
 
-const tomato = { kind: 'tomato', name: 'Tomato', daysLeft: 0 };
+const tomato = { kind: 'tomato', name: 'Tomato', amount: 2, unit: 'piece', daysLeft: 0 };
 const mealdb = { meals: async () => [SALAD] };
 
 test('the search answers with recipes', async () => {
@@ -36,14 +36,20 @@ test('the search answers with recipes', async () => {
 });
 
 test('nothing found, or only food past its date, is an empty list', async () => {
-  assert.deepEqual((await search({ meals: async () => [] }, { foods: [tomato] })).body, { recipes: [] });
-  assert.deepEqual((await search(mealdb, { foods: [{ ...tomato, daysLeft: -1 }] })).body, { recipes: [] });
+  assert.deepEqual((await search({ meals: async () => [] }, { foods: [tomato] })).body, { recipes: [], hidden: 0 });
+  assert.deepEqual((await search(mealdb, { foods: [{ ...tomato, daysLeft: -1 }] })).body, { recipes: [], hidden: 0 });
 });
 
 test('bad requests are refused', async () => {
-  for (const foods of [undefined, [], [{}], [{ ...tomato, name: '1' }], [{ ...tomato, daysLeft: 'x' }], Array(41).fill(tomato)]) {
+  for (const foods of [undefined, [], [{}], [{ ...tomato, name: '1' }], [{ ...tomato, daysLeft: 'x' }], [{ ...tomato, amount: 0 }], Array(41).fill(tomato)]) {
     assert.equal((await search(mealdb, { foods })).status, 400);
   }
+});
+
+test('the route passes the no shopping mode on', async () => {
+  const { body } = await search(mealdb, { foods: [tomato], noShopping: true });
+  assert.deepEqual(body, { recipes: [], hidden: 1 });
+  assert.equal((await search(mealdb, { foods: [tomato], noShopping: 'yes' })).status, 400);
 });
 
 test('a silent TheMealDB gives a 502', async (t) => {

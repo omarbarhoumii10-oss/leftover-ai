@@ -40,7 +40,7 @@ const BASICS = [
   /^(minced )?garlic( clove| bulb)?$/,
   /^(unsalted |salted |melted |chilled )?butter$/,
   /^(plain |all purpose |white |wheat )?flour$/,
-  /^((golden )?caster |granulated |brown )?sugar$/,
+  /^((golden )?caster |granulated )?sugar$/,
 ];
 
 export const isBasic = (ingredient) => BASICS.some((basic) => basic.test(ingredient.toLowerCase()));

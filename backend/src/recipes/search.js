@@ -1,3 +1,4 @@
+import { compareFood } from '../../../shared/measures.js';
 import { isBasic, searchNames } from './foods.js';
 import { readSteps } from './steps.js';
 
@@ -50,6 +51,11 @@ function readIngredients(meal, kindOf) {
 function readMeal(meal, foods, kindOf) {
   const ingredients = readIngredients(meal, kindOf);
   const used = new Set(ingredients.map((i) => i.kind).filter(Boolean));
+  // Is there enough in the pot? Null when the measures cannot be compared.
+  for (const kind of used) {
+    const { have, need } = compareFood(kind, ingredients, foods);
+    for (const i of ingredients) if (i.kind === kind) i.enough = need === null ? null : have >= need;
+  }
   const name = meal.strMeal.trim();
   return {
     id: meal.idMeal,
@@ -59,6 +65,8 @@ function readMeal(meal, foods, kindOf) {
     ...score(foods, used),
     uses: [...used],
     missing: ingredients.filter((i) => !i.kind && !i.basic).length,
+    // A promise to the player: true only when it is certain.
+    noShopping: ingredients.every((i) => i.basic || i.enough === true),
     ingredients,
     instructions: meal.strInstructions,
   };
@@ -75,15 +83,19 @@ function withSteps({ instructions, ...recipe }) {
 }
 
 // Finds recipes that use the foods, the ones that save the most urgent food first.
-// `foods` items carry kind, name and daysLeft.
-export async function searchRecipes(foods, mealdb) {
+// `foods` items carry kind, name, amount, unit and daysLeft. With `noShopping`, keeps only the recipes that
+// the pot and the basics can make, and tells how many others were hidden.
+export async function searchRecipes(foods, mealdb, { noShopping = false } = {}) {
   const kindOf = new Map();
   for (const food of foods) for (const name of searchNames(food)) kindOf.set(name.toLowerCase(), food.kind);
 
-  return (await mealdb.meals())
+  const found = (await mealdb.meals())
     .filter((meal) => usesOneOf(meal, kindOf) && meal.strInstructions?.trim())
-    .map((meal) => readMeal(meal, foods, kindOf))
+    .map((meal) => readMeal(meal, foods, kindOf));
+  const kept = noShopping ? found.filter((recipe) => recipe.noShopping) : found;
+  const recipes = kept
     .sort((a, b) => byScore(a, b) || a.missing - b.missing || a.id - b.id)
     .slice(0, MAX_RECIPES)
     .map(withSteps);
+  return { recipes, hidden: found.length - kept.length };
 }
