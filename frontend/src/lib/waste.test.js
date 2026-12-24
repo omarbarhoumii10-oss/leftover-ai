@@ -45,7 +45,9 @@ test('the example of the README', () => {
     { kind: 'spinach', amount: 1, unit: 'handful' },
   ];
   const all = recipe(['tomato', '4'], ['eggs', '2'], ['rice', '200g'], ['onion', '1'], ['spinach', '']);
-  expect(wasteSaved(all, pot)).toBe(780);
+  expect(wasteSaved(all, pot)).toBe(470);
+  const clear = recipe(['tomato', '4'], ['eggs', '2'], ['rice', '1 bowl'], ['onion', '1'], ['spinach', '1 handful']);
+  expect(wasteSaved(clear, pot)).toBe(780);
 });
 
 test('only what the recipe uses counts, never more than there is', () => {
