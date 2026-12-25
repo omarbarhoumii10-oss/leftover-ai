@@ -1,4 +1,4 @@
-import { AI_BASICS, readAiRecipe } from './aiRecipe.js';
+import { AI_BASICS, EGG_STYLES, LOOKS, readAiRecipe } from './aiRecipe.js';
 
 const URL_BASE = 'https://generativelanguage.googleapis.com/v1beta/models';
 const DEFAULT_MODEL = 'gemini-3.8-flash';
@@ -44,7 +44,8 @@ Steps, 5 to 9 of them, in the order of a real kitchen:
 - doneWhen says what the cook sees, smells or feels when the step is done.
 - minutes is a realistic time for a beginner.
 
-Give the dish a short, appetising name in English.`;
+Give the dish a short, appetising name in English.
+look is how the finished dish is served: skillet for anything fried, stewed or baked, and toast only when it is on bread. eggs is how the eggs look on the plate, none without eggs.`;
 
 const object = (properties) => ({ type: 'object', properties, required: Object.keys(properties) });
 const list = (items) => ({ type: 'array', items });
@@ -57,6 +58,8 @@ function answerSchema(keys) {
     name: text('Name of the dish, 2 to 6 words'),
     ingredients: list(object({ key, amount: { type: 'number', description: 'In the unit of the food' } })),
     basics: list(object({ name: { type: 'string', enum: AI_BASICS }, quantity: text('Such as 1 tablespoon') })),
+    look: { type: 'string', enum: LOOKS },
+    eggs: { type: 'string', enum: EGG_STYLES },
     steps: list(
       object({
         title: text('2 to 5 words'),

@@ -16,6 +16,8 @@ const ANSWER = {
   name: 'Tomato rice',
   ingredients: [{ key: 'tomato', amount: 2 }, { key: 'rice', amount: 0.5 }],
   basics: [{ name: 'oil', quantity: '1 tablespoon' }],
+  look: 'skillet',
+  eggs: 'none',
   steps: [step(['tomato']), step(['rice']), step([], { minutes: 2 })],
 };
 
@@ -69,6 +71,8 @@ test('the answer becomes a recipe like those of TheMealDB', async () => {
     ],
     steps: ANSWER.steps.map((s) => ({ ...s, estimated: true })),
     minutes: 10,
+    look: 'skillet',
+    eggs: 'none',
     estimated: true,
   });
 });
@@ -82,6 +86,11 @@ test('the request imposes the format and keeps the key in a header', async () =>
   assert.equal(body.generationConfig.responseMimeType, 'application/json');
   assert.deepEqual(body.generationConfig.responseJsonSchema.properties.ingredients.items.properties.key.enum, ['tomato', 'rice', 'onion']);
   assert.deepEqual(JSON.parse(body.contents[0].parts[0].text).foods[0], { key: 'tomato', name: 'Tomato', amount: 2, unit: 'piece', daysLeft: 0 });
+});
+
+test('a strange look does not spoil a good recipe', async () => {
+  const recipe = await fake(reply({ ...ANSWER, look: 'volcano', eggs: undefined })).gemini.recipe(POT);
+  assert.deepEqual([recipe.name, recipe.look, recipe.eggs], ['Tomato rice', null, null]);
 });
 
 test('the same food bought twice keeps two dates', async () => {

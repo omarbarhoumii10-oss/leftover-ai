@@ -1,5 +1,5 @@
 import Dish from '../../art/Dish.jsx';
-import { duration, plateSteps } from '../../lib/dish.js';
+import { dishLook, duration, plateSteps } from '../../lib/dish.js';
 import Button from '../Button.jsx';
 
 // What the pot is short of. A kind can be asked for twice, such as onions for the sauce and the top.
@@ -46,6 +46,7 @@ function StepText({ number, step }) {
 export default function RecipePanel({ recipe, onCook }) {
   const { ingredients, steps, uses } = recipe;
   const plates = plateSteps(steps, uses);
+  const look = dishLook(recipe);
   return (
     <section className="recipe" aria-label="Recipe">
       <h2>
@@ -65,7 +66,7 @@ export default function RecipePanel({ recipe, onCook }) {
       <ol className="recipe-steps">
         {steps.map((step, i) => (
           <li key={i}>
-            <Dish ingredients={plates[i]} size={82} />
+            <Dish ingredients={plates[i]} {...look} size={82} />
             <StepText number={i + 1} step={step} />
             <span>
               {step.estimated && 'about '}

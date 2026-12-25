@@ -1,6 +1,6 @@
 // Foods the app knows. `days` is only the use-by date suggested when adding one: the player can change it.
 // `grams` is the average weight of one unit, used to estimate the food saved.
-// The first ten have a drawing, the others are shown as a leftover box.
+// Each one has a drawing. Any other food typed by the player is shown as a leftover box.
 export const CATALOG = [
   { kind: 'tomato', one: 'Tomato', many: 'Tomatoes', unit: 'piece', grams: 120, days: 4 },
   { kind: 'eggs', one: 'Egg', many: 'Eggs', unit: 'piece', grams: 60, days: 14 },
